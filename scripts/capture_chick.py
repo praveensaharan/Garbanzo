@@ -49,7 +49,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageMath
 
 ROOT = Path(__file__).resolve().parents[1]
 IMG = ROOT / "web" / "img" / "chick"
@@ -380,6 +380,22 @@ def padded(box, size, pad):
             y1 if y1 >= PAD + STILL["h"] - 1 else min(size[1], y1 + pad))  # the half-body cut stays flush
 
 
+def unfringe(im: Image.Image) -> Image.Image:
+    """The engine's antialiased edges come out darkened (colour x alpha^2), a grey line on a light page. Give every
+    semi-transparent pixel the average colour of the opaque pixels around it (normalised 5x5 box)."""
+    r, g, b, a = im.split()
+    solid = a.point(lambda v: 255 if v == 255 else 0)
+    weight = solid.filter(ImageFilter.BoxBlur(2))
+    use = ImageChops.multiply(a.point(lambda v: 255 if 0 < v < 255 else 0), weight.point(lambda v: 255 if v else 0))
+    out = []
+    for c in (r, g, b):
+        total = ImageChops.multiply(c, solid).filter(ImageFilter.BoxBlur(2))
+        avg = ImageMath.lambda_eval(lambda d: d["convert"](d["min"](
+            d["float"](d["t"]) * 255.0 / d["max"](d["float"](d["w"]), 1.0), 255.0), "L"), t=total, w=weight)
+        out.append(Image.composite(avg, c, use))
+    return Image.merge("RGBA", [*out, a])
+
+
 def save_webp(im: Image.Image, path: Path, height: int = 900) -> str:
     if im.height > height:
         im = im.resize((round(im.width * height / im.height), height), Image.LANCZOS)
@@ -427,7 +443,7 @@ def process_stills(raw: Path, picks: dict, only: set[str]):
                 log(f"{name}: no frames")
                 continue
             review_sheet(raw / name, f, raw / "review" / f"{name}.png")
-            im = Image.open(f).convert("RGBA")
+            im = unfringe(Image.open(f).convert("RGBA"))
             box = alpha_bbox(im)
             warn = edge_warnings(box, im.size)
             pad = round(0.02 * (box[3] - box[1]))
@@ -451,7 +467,7 @@ def process_stills(raw: Path, picks: dict, only: set[str]):
         log("emotion crop box (shared):", crop)
         for name, f in chosen.items():
             warn = edge_warnings(boxes[name], size)
-            log(save_webp(Image.open(f).convert("RGBA").crop(crop), IMG / f"{name}.webp"), f"<- {f.name}",
+            log(save_webp(unfringe(Image.open(f).convert("RGBA")).crop(crop), IMG / f"{name}.webp"), f"<- {f.name}",
                 f"CLIPPED {warn}" if warn else "")
 
 

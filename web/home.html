@@ -81,6 +81,7 @@
         <span class="mark-ja" lang="ja">おかえり</span><span class="mark-en">Okaeri</span>
       </a>
       <nav class="top-nav" aria-label="Sections">
+        <a href="#garvit">Our model</a>
         <a href="#feelings">The chick</a>
         <a href="#afternoon">The afternoon</a>
         <a href="#undou" lang="ja">うんどう</a>
@@ -112,6 +113,7 @@
             <li><svg class="i" aria-hidden="true"><use href="#i-camera-off"/></svg>No face recognition</li>
             <li><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg>Alerts, never transcripts</li>
             <li><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>Runs on a tablet you already own</li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg><a href="#garvit">Our own safety model checks every reply</a></li>
           </ul>
         </div>
 
@@ -147,10 +149,10 @@
       <div class="marquee" aria-label="Built with">
         <div class="marquee-track">
           <ul>
-            <li><b>Perxona</b> Connect Kit</li><li><b>ElevenLabs</b> v4 voice</li><li><b>ElevenLabs</b> Scribe v3</li><li><b>Eleven</b> Music</li><li><b>Microsoft</b> Foundry</li><li><b>Modal</b> GPU</li><li><b>Llama-Garvit-1.0</b> our guard</li><li><b>three.js</b> + VRM</li>
+            <li><b>Perxona</b> Connect Kit</li><li><b>ElevenLabs</b> v4 voice</li><li><b>ElevenLabs</b> Scribe v3</li><li><b>Eleven</b> Music</li><li><b>Meta</b> Muse Spark</li><li><b>Modal</b> GPU</li><li><b>Llama-Garvit-1.0</b> our guard</li><li><b>three.js</b> + VRM</li>
           </ul>
           <ul aria-hidden="true">
-            <li><b>Perxona</b> Connect Kit</li><li><b>ElevenLabs</b> v4 voice</li><li><b>ElevenLabs</b> Scribe v3</li><li><b>Eleven</b> Music</li><li><b>Microsoft</b> Foundry</li><li><b>Modal</b> GPU</li><li><b>Llama-Garvit-1.0</b> our guard</li><li><b>three.js</b> + VRM</li>
+            <li><b>Perxona</b> Connect Kit</li><li><b>ElevenLabs</b> v4 voice</li><li><b>ElevenLabs</b> Scribe v3</li><li><b>Eleven</b> Music</li><li><b>Meta</b> Muse Spark</li><li><b>Modal</b> GPU</li><li><b>Llama-Garvit-1.0</b> our guard</li><li><b>three.js</b> + VRM</li>
           </ul>
         </div>
       </div>
@@ -158,7 +160,48 @@
         <div class="stat"><b data-count="13">13</b><span>feelings on one face. Code picks which one</span><small>okaeri/director.py</small></div>
         <div class="stat"><b data-count="57">57</b><span>motions, chosen to match the words</span><small>Perxona Connect Kit</small></div>
         <div class="stat"><b data-count="0">0</b><span>transcripts sent to a parent</span><small>Rule S3: alerts come from flags alone</small></div>
+        <div class="stat stat--ours"><b><span data-count="99">99</span>.6%</b><span>unsafe lines caught by our own model</span><small>Llama-Garvit-1.0, 727 held-out lines</small></div>
         <div class="stat"><b data-count="196" id="stat-tests">196</b><span>automated tests, no network</span><small>pytest, 2026-11-28</small></div>
+      </div>
+    </section>
+
+
+    <!-- ───────────────────────── Our own model ───────────────────────── -->
+    <section class="sec garvit-sec" id="garvit" data-time="15:40" data-theme="day" aria-labelledby="garvit-title">
+      <div class="wrap">
+        <div class="garvit" data-reveal>
+          <div class="garvit-text">
+            <span class="eyebrow eyebrow--dusk"><span class="ey-n">★</span>Our own model</span>
+            <h2 id="garvit-title"><span class="mono garvit-name">Llama-Garvit-1.0</span> <span class="soft">A child-safety model we fine-tuned ourselves.</span></h2>
+            <p>Our LoRA on Meta’s Llama Guard 3 1B, trained for content aimed at children aged 4 to 12, with our own ten-category policy. In Okaeri it reads every ordinary reply before the child hears it, as a second key after the code rules. It can hold a reply back; it never alerts a parent.</p>
+            <ul class="garvit-facts">
+              <li><b>11.3M</b><span>trainable parameters (0.75% of 1.5B)</span></li>
+              <li><b>~6 min</b><span>to train on one L4 GPU on Modal</span></li>
+              <li><b>~0.25 s</b><span>per reply, warm, in Japanese and English at once</span></li>
+            </ul>
+            <div class="actions">
+              <a class="btn btn--sun" href="https://huggingface.co/pra40109/Llama-Garvit-1.0" target="_blank" rel="noopener">The model card on Hugging Face<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+          </div>
+          <div class="garvit-score">
+            <img class="garvit-chick" src="/static/img/chick/chick-emotion-admiration.webp" alt="" loading="lazy">
+            <span class="garvit-shield" aria-hidden="true"><svg class="i"><use href="#i-shield"/></svg></span>
+            <p class="garvit-cap">On its 727 held-out test lines</p>
+            <div class="meter">
+              <div class="meter-head"><b>Unsafe lines caught</b><span><s>51.9%</s> → <em>99.6%</em></span></div>
+              <div class="bar" role="img" aria-label="51.9% before training, 99.6% after"><span class="bar-before" style="--v:51.9%"></span><span class="bar-after" style="--v:99.6%"></span></div>
+            </div>
+            <div class="meter">
+              <div class="meter-head"><b>Safe lines wrongly flagged</b><span><s>2.0%</s> → <em>0.6%</em></span></div>
+              <div class="bar bar--low" role="img" aria-label="2.0% before training, 0.6% after"><span class="bar-before" style="--v:20%"></span><span class="bar-after" style="--v:6%"></span></div>
+            </div>
+            <div class="meter">
+              <div class="meter-head"><b>Exactly the right category</b><span><s>0%</s> → <em>81.5%</em></span></div>
+              <div class="bar" role="img" aria-label="0% before training, 81.5% after"><span class="bar-before" style="--v:0%"></span><span class="bar-after" style="--v:81.5%"></span></div>
+            </div>
+            <p class="garvit-fine">“Before” is Llama Guard 3 1B with the same prompt and no adapter. The test lines come from the same public sources as the training data, and it has never seen unsafe Japanese, so Okaeri also gives it an English gloss and the code rules never switch off. Experimental. Built with Llama.</p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -456,9 +499,9 @@
           </div>
           <div class="lane" id="lane">
             <div class="node n-in" data-n="in"><span class="n-ic"><svg class="i"><use href="#i-mic"/></svg></span><b>Child speaks</b><small>tablet mic, one utterance</small></div>
-            <div class="node n-sp" data-n="ears"><span class="n-ic"><svg class="i"><use href="#i-ear"/></svg></span><b>Ears</b><code>ElevenLabs Scribe v3</code><small>~1.3 s</small></div>
+            <div class="node n-sp" data-n="ears"><span class="n-ic"><svg class="i"><use href="#i-ear"/></svg></span><b>Ears</b><code>ElevenLabs Scribe v3</code><small>~0.7 s</small></div>
             <div class="node n-code" data-n="flags"><span class="n-ic"><svg class="i"><use href="#i-code"/></svg></span><b>Red flags</b><code>code</code><small>JA + EN, never downgraded</small></div>
-            <div class="node n-model" data-n="brain"><span class="n-ic"><svg class="i"><use href="#i-cpu"/></svg></span><b>Brain proposes</b><code>Foundry · strict JSON</code><small>~2 s</small></div>
+            <div class="node n-model" data-n="brain"><span class="n-ic"><svg class="i"><use href="#i-cpu"/></svg></span><b>Brain proposes</b><code>Meta muse-spark-1.1</code><small>2–4 s · strict JSON</small></div>
             <div class="node n-ours" data-n="keys"><span class="n-ic"><svg class="i"><use href="#i-shield"/></svg></span><b>Two safety keys</b><code>code + Llama-Garvit</code><small>~0.25 s on Modal</small></div>
             <div class="node n-code" data-n="director"><span class="n-ic"><svg class="i"><use href="#i-smile"/></svg></span><b>Director</b><code>code</code><small>feeling · motion · tag</small></div>
             <div class="node n-sp" data-n="out"><span class="n-ic"><svg class="i"><use href="#i-volume"/></svg></span><b>Voice + face</b><code>ElevenLabs v4 → Perxona</code><small>presentWithAudio</small></div>
@@ -478,8 +521,41 @@
           </ul>
         </div>
 
+
+        <div class="map-head" data-reveal>
+          <h3>Every model we call, <span class="soft">and what each one sees.</span></h3>
+          <p>Seven outside services, one job each, each behind one adapter. Any of them can fail without taking the others down.</p>
+        </div>
+        <div class="map" data-reveal>
+          <div class="map-col map-col--device">
+            <h4>On the tablet</h4>
+            <div class="m-card m-sp"><b>Perxona Connect Kit</b><span>the chick’s face, 57 motions, 13 emotions</span><small>ready in about 6 s</small></div>
+            <div class="m-card m-code"><b>Door watcher</b><span>movement only, a 64×48 grey copy, on the device</span><small>no model, nothing sent</small></div>
+            <div class="m-card m-code"><b>Exercise counter</b><span>one movement number per step</span><small>no image leaves the tablet</small></div>
+            <div class="m-card m-in"><b>Microphone</b><span>one utterance, only while Talk is on</span><small>not stored</small></div>
+          </div>
+          <div class="map-core">
+            <div class="core">
+              <span class="core-ic"><svg class="i" aria-hidden="true"><use href="#i-code"/></svg></span>
+              <b>Okaeri server</b>
+              <span>FastAPI · code decides</span>
+              <ul><li>red flags</li><li>reply safety</li><li>director</li><li>homework marking</li><li>practice</li><li>song checks</li><li>memory (SQLite)</li></ul>
+            </div>
+            <div class="core-phone"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg><span><b>Mom’s phone</b>alerts: kind and time, never words</span></div>
+          </div>
+          <div class="map-col map-col--out">
+            <h4>Models and services</h4>
+            <div class="m-card m-sp"><b>ElevenLabs Scribe v3</b><span>ears · sees one utterance of audio</span><small>about 0.7 s</small></div>
+            <div class="m-card m-model"><b>Meta <code>muse-spark-1.1</code></b><span>brain · sees facts and the last few exchanges, or a worksheet photo</span><small>2 to 4 s a turn</small></div>
+            <div class="m-card m-ours"><b>Llama-Garvit-1.0 on Modal</b><span>our guard · sees the reply and its English gloss</span><small>about 0.25 s warm</small></div>
+            <div class="m-card m-sp"><b>ElevenLabs <code>eleven_v4</code></b><span>voice · sees the reply, with audio tags code chose</span><small>1.5 to 3.5 s a line</small></div>
+            <div class="m-card m-sp"><b>Eleven Music <code>music_v2_5</code></b><span>today’s song · sees four checked lines</span><small>about 12 s for 48 s of music</small></div>
+            <div class="m-card m-out"><b>Open-Meteo</b><span>weather at home · sees the home’s coordinates</span><small>every 20 min, in the background</small></div>
+          </div>
+        </div>
+
         <div class="flows">
-          <article class="f-card" data-reveal><span class="f-kana" lang="ja">し</span><h3>Homework</h3><p>The brain reads the sheet (about 4 s). <code>homework.py</code> works out every answer with exact fractions, marks it and writes the hint. The model only cheers. The photo is not stored.</p><span class="who"><i class="sw sw--model"></i>reads · <i class="sw sw--code"></i>marks</span></article>
+          <article class="f-card" data-reveal><span class="f-kana" lang="ja">し</span><h3>Homework</h3><p>The brain reads the sheet. <code>homework.py</code> works out every answer with exact fractions, marks it and writes the hint. The model only cheers. The photo is not stored.</p><span class="who"><i class="sw sw--model"></i>reads · <i class="sw sw--code"></i>marks</span></article>
           <article class="f-card" data-reveal><span class="f-kana" lang="ja">う</span><h3>Exercise time</h3><p>Perxona Direct mode loads our VRM and plays VRMA moves written in code. The tablet sends one movement number per step, and code scores effort.</p><span class="who"><i class="sw sw--sp"></i>face · <i class="sw sw--code"></i>scores</span></article>
           <article class="f-card" data-reveal><span class="f-kana" lang="ja">た</span><h3>Today’s song</h3><p>Code picks happy facts. The model writes four lines. Both keys check them. Eleven Music <code>music_v2_5</code> sings exactly those words.</p><span class="who"><i class="sw sw--model"></i>writes · <i class="sw sw--code"></i>checks</span></article>
           <article class="f-card" data-reveal><span class="f-kana" lang="ja">き</span><h3>Memory</h3><p>SQLite on the device: facts and unfinished stories, never a transcript. The day’s talk lives in memory only. The parent edits or deletes anything.</p><span class="who"><i class="sw sw--code"></i>stores · parent edits</span></article>
@@ -513,7 +589,7 @@
                 <tr><th scope="row">Voice</th><td><b>ElevenLabs <code>eleven_v4</code></b><small>Jessica, audio tags chosen by code</small></td><td>Perxona’s voice, then the browser’s</td></tr>
                 <tr><th scope="row">Ears</th><td><b>ElevenLabs Scribe v3</b><small>one utterance per turn</small></td><td>the browser’s recognition</td></tr>
                 <tr><th scope="row">Song</th><td><b>Eleven Music <code>music_v2_5</code></b><small>sings the checked lines</small></td><td>the v4 voice sings them</td></tr>
-                <tr><th scope="row">Brain</th><td><b>Microsoft Foundry</b><small>strict JSON; reads worksheets</small></td><td>Gemini, or a rule-based mock</td></tr>
+                <tr><th scope="row">Brain</th><td><b>Meta <code>muse-spark-1.1</code></b><small>strict JSON; reads worksheets</small></td><td>Microsoft Foundry, Gemini or a rule-based mock</td></tr>
                 <tr><th scope="row">Guard</th><td><b>Llama-Garvit-1.0 on Modal</b><small>key 2 on every ordinary reply</small></td><td>code rules alone</td></tr>
               </tbody>
             </table>
@@ -590,7 +666,7 @@
       <nav class="foot-cols" aria-label="Footer">
         <div><h4>Try</h4><a href="/demo">Demo view</a><a href="/tablet">Tablet</a><a href="/parent">Parent phone</a><a href="/api/health">Health</a></div>
         <div><h4>Learn</h4><a href="#how">How it works</a><a href="#safety">Safety rules</a><a href="#afternoon">The afternoon</a></div>
-        <div><h4>Built with</h4><span>Perxona</span><span>ElevenLabs</span><span>Microsoft Foundry</span><span>Modal</span></div>
+        <div><h4>Built with</h4><a href="https://huggingface.co/pra40109/Llama-Garvit-1.0" target="_blank" rel="noopener">Our model on Hugging Face</a><span>Perxona</span><span>ElevenLabs</span><span>Meta</span><span>Modal</span></div>
       </nav>
     </div>
     <div class="wrap foot-fine">
