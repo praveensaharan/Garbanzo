@@ -179,6 +179,7 @@ Use Chrome. Press **Start**, then tap through **Try it**: seven one-tap steps th
 - **うんどう (exercise time)** uses a second avatar, our own VRM coach in Perxona's Direct mode, so it is off unless `?exercise=1`. After changing a move, rerun `.venv/bin/python scripts/make_moves.py`.
 - **Health:** `curl localhost:8200/api/health?deep=1` shows the integrations, today's usage against the caps, Perxona credit and the ElevenLabs quota.
 - **Home page screenshots** are real captures: `scripts/capture_home.py` puts the demo in each state and writes `web/img/*.webp`.
+- **The chick on the home page** is real too: `scripts/capture_chick.py` records the Perxona chick's 13 feelings, poses and short loops from the running tablet (`web/img/chick/`, `web/video/`). The home page never loads the live avatar, and its exercise coach runs locally with three.js (`web/coach3d.js`).
 - **Cost guards:** per-minute rate limits, daily caps on model calls, voice characters, listening seconds and songs, and a usage ledger that counts but never stores text.
 
 </details>

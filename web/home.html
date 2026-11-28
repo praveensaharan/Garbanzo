@@ -89,7 +89,7 @@
       </nav>
       <div class="top-end">
         <span class="clock" aria-label="Time in the story"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span id="clock">15:40</span></span>
-        <a class="btn btn--sun btn--sm" href="/tablet">Try the tablet</a>
+        <a class="btn btn--sun btn--sm" href="/demo">Open the demo</a>
       </div>
     </div>
   </header>
@@ -105,8 +105,8 @@
           <h1 id="hero-title" class="display" data-split>Who says <span class="ja-hi" lang="ja">おかえり</span> <span class="soft">when you’re <span class="rot" data-words="at work?|on the train?|in a meeting?|at the shop?"><span class="rot-w">at work?</span></span></span></h1>
           <p class="lead">Okaeri is a little chick on the tablet by your front door. It welcomes your child home, remembers their day, checks their sums, and tells you what matters, <b>never their words</b>.</p>
           <div class="actions">
-            <a class="btn btn--sun" href="/tablet">Try the tablet<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            <a class="btn btn--ghost" href="/parent"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>Open the parent phone</a>
+            <a class="btn btn--sun" href="/demo">Open the demo<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="btn btn--ghost" href="/tablet"><svg class="i" aria-hidden="true"><use href="#i-door"/></svg>Try the tablet</a>
           </div>
           <ul class="hero-proof">
             <li><svg class="i" aria-hidden="true"><use href="#i-camera-off"/></svg>No face recognition</li>
@@ -158,7 +158,7 @@
         <div class="stat"><b data-count="13">13</b><span>feelings on one face. Code picks which one</span><small>okaeri/director.py</small></div>
         <div class="stat"><b data-count="57">57</b><span>motions, chosen to match the words</span><small>Perxona Connect Kit</small></div>
         <div class="stat"><b data-count="0">0</b><span>transcripts sent to a parent</span><small>Rule S3: alerts come from flags alone</small></div>
-        <div class="stat"><b data-count="194" id="stat-tests">194</b><span>automated tests, no network</span><small>pytest, 2026-11-28</small></div>
+        <div class="stat"><b data-count="196" id="stat-tests">196</b><span>automated tests, no network</span><small>pytest, 2026-11-28</small></div>
       </div>
     </section>
 
@@ -254,7 +254,8 @@
                 </div>
                 <div class="scene" data-i="1">
                   <img class="scene-chick scene-chick--close" src="/static/img/chick/chick-caring.webp" alt="" loading="lazy">
-                  <div class="talk">
+                  <video class="scene-video" muted loop playsinline preload="metadata"><source src="/static/video/chick-caring.webm" type="video/webm"><source src="/static/video/chick-caring.mp4" type="video/mp4"></video>
+                  <div class="talk talk--bottom">
                     <p class="b b--kid"><span lang="ja">やすみじかんに おされた</span><small>I got pushed at recess.</small></p>
                     <p class="b b--chick"><span lang="ja">おしえてくれて、ありがとう。ママにも つたえておくね。</span><small>Thank you for telling me. I’ll let Mom know.</small></p>
                   </div>
@@ -294,8 +295,9 @@
                 </div>
                 <div class="scene" data-i="6">
                   <img class="scene-chick" src="/static/img/chick/chick-sing.webp" alt="" loading="lazy">
+                  <video class="scene-video" muted loop playsinline preload="metadata"><source src="/static/video/chick-sing.webm" type="video/webm"><source src="/static/video/chick-sing.mp4" type="video/mp4"></video>
                   <span class="notes" aria-hidden="true"><i>♪</i><i>♫</i><i>♪</i></span>
-                  <div class="talk">
+                  <div class="talk talk--bottom">
                     <p class="b b--chick"><span lang="ja">♪ カエルの えを かいたよ…</span><small>♪ I drew a frog today…</small></p>
                   </div>
                 </div>
@@ -332,9 +334,9 @@
             <!-- filled from moves.json in home.js -->
           </div>
           <ul class="ticks">
-            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Our own VRM avatar in Perxona’s Direct mode on the tablet; here it runs in your browser with three.js</li>
-            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Moves written in code as VRMA clips (<code>scripts/make_moves.py</code>)</li>
-            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>The counting voice is timed to the beat in code</li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Our own VRM avatar in Perxona’s Direct mode on the tablet; here it runs in your browser with three.js</span></li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Moves written in code as VRMA clips (<code>scripts/make_moves.py</code>)</span></li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>The counting voice is timed to the beat in code</span></li>
           </ul>
         </div>
         <div class="coach-card" data-reveal>
@@ -472,7 +474,7 @@
             <li><span class="sw sw--model"></span>The model proposes</li>
             <li><span class="sw sw--ours"></span>Our own safety model</li>
             <li><span class="sw sw--alert"></span>Parent alert</li>
-            <li><span class="sw sw--sp"></span>Sponsor service</li>
+            <li><span class="sw sw--sp"></span>Outside service</li>
           </ul>
         </div>
 
@@ -554,7 +556,7 @@
         <div class="road" data-reveal>
           <span class="road-line" aria-hidden="true"><span></span></span>
           <article class="road-col road-col--now"><h3><i class="dot"></i>Live now<small>in the demo</small></h3><ul><li>Greeting, memory and Mom’s notes</li><li>Alerts, not transcripts</li><li>Homework check, marked by code</li><li><span lang="ja">うんどう</span> with our coach</li><li>Home-alone practice</li><li>Today’s song and the memory book</li></ul></article>
-          <article class="road-col"><h3><i class="dot"></i>Next<small>after the hackathon</small></h3><ul><li>A switch on the parent phone for every camera feature</li><li>English subtitles on the tablet</li><li>A child-sized coach avatar</li></ul></article>
+          <article class="road-col"><h3><i class="dot"></i>Next<small>coming soon</small></h3><ul><li>A switch on the parent phone for every camera feature</li><li>English subtitles on the tablet</li><li>A child-sized coach avatar</li></ul></article>
           <article class="road-col"><h3><i class="dot"></i>Later<small>planned</small></h3><ul><li>A door sensor or smart lock instead of a camera</li><li>One tablet for a <span lang="ja">学童</span> (after-school club)</li><li>The tablet locked to Okaeri</li></ul></article>
         </div>
       </div>
@@ -568,10 +570,11 @@
         <div class="cta-text" data-reveal>
           <p class="cta-ja" lang="ja">またあした！</p>
           <h2 id="cta-title">Put it by the door. <span class="soft">Say ただいま.</span></h2>
-          <p class="lead">Open the demo on a tablet and the parent page on your phone. No sign-up; the family is made up.</p>
+          <p class="lead">The demo view shows the tablet and Mom’s phone side by side. Or open the tablet on a tablet and the parent page on your phone. No sign-up; the family is made up.</p>
           <div class="actions">
-            <a class="btn btn--sun" href="/tablet">Try the tablet<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            <a class="btn btn--ghost btn--on-dusk" href="/parent"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>Open the parent phone</a>
+            <a class="btn btn--sun" href="/demo">Open the demo<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="btn btn--ghost btn--on-dusk" href="/tablet"><svg class="i" aria-hidden="true"><use href="#i-door"/></svg>Try the tablet</a>
+            <a class="btn btn--ghost btn--on-dusk" href="/parent"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>Parent phone</a>
           </div>
         </div>
       </div>
@@ -582,16 +585,16 @@
     <div class="wrap foot-in">
       <div class="foot-brand">
         <a class="mark mark--dusk" href="/" aria-label="Okaeri, home"><span class="mini" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#chick-face"/><g class="eyes"><circle class="eye" cx="24.5" cy="32" r="3.6"/><circle class="eye" cx="39.5" cy="32" r="3.6"/></g></svg></span><span class="mark-ja" lang="ja">おかえり</span><span class="mark-en">Okaeri</span></a>
-        <p>A hackathon build for AI Tinkerers Tokyo with Perxona and ElevenLabs, November 2026. The family on these screens is made up.</p>
+        <p>Built with Perxona and ElevenLabs. The family on these screens is made up.</p>
       </div>
       <nav class="foot-cols" aria-label="Footer">
-        <div><h4>Try</h4><a href="/tablet">Tablet demo</a><a href="/parent">Parent phone</a><a href="/api/health">Health</a></div>
+        <div><h4>Try</h4><a href="/demo">Demo view</a><a href="/tablet">Tablet</a><a href="/parent">Parent phone</a><a href="/api/health">Health</a></div>
         <div><h4>Learn</h4><a href="#how">How it works</a><a href="#safety">Safety rules</a><a href="#afternoon">The afternoon</a></div>
         <div><h4>Built with</h4><span>Perxona</span><span>ElevenLabs</span><span>Microsoft Foundry</span><span>Modal</span></div>
       </nav>
     </div>
     <div class="wrap foot-fine">
-      <p>Icons: Lucide (ISC). The coach is VRoid Studio’s sample model 千駄ヶ谷 篠 by VRoid Project (pixiv). three.js and three-vrm (MIT). The presenter loading follows the Perxona Connect Kit sample (Apache-2.0); the voice handling follows the organiser’s Maker demo (MIT).</p>
+      <p>Icons: Lucide (ISC). The coach is VRoid Studio’s sample model 千駄ヶ谷 篠 by VRoid Project (pixiv). three.js and three-vrm (MIT). The presenter loading follows the Perxona Connect Kit sample (Apache-2.0); the voice handling follows the Maker demo (MIT).</p>
       <span class="sleepy" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#chick-face"/><path d="M20 32q4.5 3 9 0M35 32q4.5 3 9 0" fill="none" stroke="#2B2620" stroke-width="2.4" stroke-linecap="round"/></svg><i>z</i><i>z</i></span>
     </div>
   </footer>

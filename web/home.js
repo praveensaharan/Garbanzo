@@ -295,11 +295,26 @@ function afternoon() {
     v.append(screen);
     if (cards[i]) { const c = cards[i].cloneNode(true); c.classList.remove("on", "was"); v.append(c); }
     ch.append(v);
+    const vid = v.querySelector("video");
+    if (vid) whenVisible(v, (on) => { if (on && !reduce.matches && v.offsetParent) vid.play().catch(() => {}); else vid.pause(); });
   });
+  for (const vid of $$(".scene-video")) {
+    if (reduce.matches) continue;
+    vid.addEventListener("playing", () => vid.classList.add("ready"), { once: true });
+  }
+  // Recorded loops play only while their scene is shown, and never with reduced motion. A loop that can't load
+  // stays invisible, so the cut-out under it shows instead.
+  const syncVideos = () => {
+    for (const v of $$(".pin .scene-video")) {
+      const on = v.closest(".scene")?.classList.contains("on") && !reduce.matches;
+      if (on) v.play().catch(() => {}); else v.pause();
+    }
+  };
   const show = (i) => {
     chapters.forEach((c, k) => c.classList.toggle("on", k === i));
     scenes.forEach((s, k) => s.classList.toggle("on", k === i));
     cards.forEach((c, k) => { c.classList.toggle("on", k === i); c.classList.toggle("was", k === i - 1); });
+    syncVideos();
   };
   show(0);
   const io = new IntersectionObserver((entries) => {

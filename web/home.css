@@ -329,6 +329,19 @@ p { margin: 0; }
 .pin .talk { right: 24%; }
 .pin .scene-chick { left: 40%; }
 .pin .scene-chick--side { left: auto; right: 20%; }
+.pin .scene-chick { height: 62%; }
+.pin .scene-chick--close { height: 84%; bottom: -14%; }
+.pin .scene-chick--side { height: 56%; }
+.scene-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: 0; transition: opacity .3s; }
+.scene-video.ready { opacity: 1; }
+.talk--bottom { top: auto; bottom: 5%; }
+.pin .talk--bottom { right: 30%; }
+.ch-visual .scene-chick { height: 62%; }
+.ch-visual .b--kid { display: none; }  /* the child's words are in the chapter text just above */
+.ch-visual .talk:not(.talk--bottom) { top: 4%; }
+.ch-visual .talk .b { max-width: 88%; }
+.ch-visual .scene-chick--side { height: 52%; right: 0; }
+.ch-visual .talk--bottom { bottom: 22%; }
 .talk .b { font-size: clamp(.95rem, .6vw + .7rem, 1.1rem); max-width: 78%; }
 .talk .b--big { font-size: 1.3rem; }
 .scene.on .b { animation: pop .45s var(--spring) both; }
@@ -390,7 +403,7 @@ p { margin: 0; }
 .move-chip[aria-pressed="true"] { border-color: var(--ink); background: var(--sun); }
 .move-chip[aria-pressed="true"] small { color: var(--ink); }
 .ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; color: var(--muted); font-size: .9375rem; }
-.ticks li { display: flex; gap: 10px; }
+.ticks li { display: flex; gap: 10px; align-items: flex-start; }
 .ticks .i { color: var(--leaf-ink); margin-top: .25em; }
 .coach-card { position: relative; }
 .coach-stage {
@@ -443,7 +456,8 @@ p { margin: 0; }
 .cloud { position: absolute; left: 0; width: 100%; height: clamp(36px, 5vw, 72px); fill: var(--peach); }
 .cloud--top { bottom: 100%; margin-bottom: -1px; }
 .cloud--bottom { top: 100%; margin-top: -1px; fill: var(--peach); }
-.safety { overflow: visible; }
+.safety { overflow-x: clip; overflow-y: visible; }  /* the clouds hang above and below; the peeking chick is cut at the page edge */
+main > section, footer { overflow-x: clip; }
 .safety + .sec { padding-top: clamp(120px, 13vw, 176px); }
 .safety .sec-head { position: relative; z-index: 1; }
 .pair { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1fr); gap: 16px; align-items: center; max-width: 1000px; }
@@ -664,7 +678,7 @@ p { margin: 0; }
   .pair-arrow { width: 90px; transform: rotate(90deg); margin: -10px auto; }
   .triad { grid-template-columns: 1fr; }
   .rules ol { columns: 1; }
-  .peek { width: 46vw; opacity: .9; bottom: auto; top: 40px; }
+  .peek { width: 40vw; right: -8vw; bottom: -6px; top: auto; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .stat:nth-child(3) { border-left: 0; padding-left: 0; }
   .stat:nth-child(n + 3) { border-top: 1.5px solid var(--line); }
@@ -706,6 +720,13 @@ p { margin: 0; }
   .ic-choice { padding: 6px 8px; font-size: .85rem; }
   .ic-choice small { display: none; }
   .talk .b { max-width: 92%; }
+  .try li { flex-wrap: wrap; gap: 4px; }
+  .built-table thead { display: none; }
+  .built-table tr { display: grid; grid-template-columns: 64px 1fr; border-bottom: 1px solid var(--dusk-line); padding: 10px 0; }
+  .built-table th, .built-table td { border: 0; padding: 2px 6px; }
+  .built-table td:last-child { grid-column: 2; font-size: .8rem; }
+  .built-table td:last-child::before { content: "If missing: "; color: var(--dusk-soft); }
+  .built-table tbody tr:last-child { border-bottom: 0; }
 }
 
 /* ── reduced motion: every part at its final state ─────────────────────── */
