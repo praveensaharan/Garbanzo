@@ -114,3 +114,71 @@ input:focus-visible, select:focus-visible { border-color: var(--sun-deep); }
 .login-card { border-radius: 24px; border: 2.5px solid var(--ink); box-shadow: 0 8px 0 -2px var(--ink); }
 
 @media (prefers-reduced-motion: reduce) { .rail button.running { animation: none; } button, .button { transition: none; } }
+
+/* ── the parent phone: a status card, the day as a timeline, calm sections ── */
+.phone .p-main { max-width: 560px; margin: 0 auto; padding: 14px 16px 40px; display: grid; gap: 18px; }
+.phone .p-sec { padding: 0; max-width: none; margin: 0; }
+.phone .p-box { padding: 16px; border-radius: 22px; background: var(--card); border: 1.5px solid var(--line); box-shadow: 0 2px 0 var(--line); }
+.p-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; }
+.p-head h2 { margin: 0; font-size: 20px; font-weight: 900; color: var(--cocoa); }
+.p-note { font-size: 12px; color: var(--muted); }
+.phone h3 { margin: 14px 0 6px; font: 700 15px/1.2 var(--display); color: var(--cocoa); }
+
+.p-status { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; padding: 16px; border-radius: 22px; border: 2px solid var(--ink); background: var(--card); box-shadow: 0 6px 0 -1px var(--ink); }
+.p-status b { display: block; font: 900 19px/1.2 var(--display); }
+.p-status span:not(.ps-ic) { display: block; font-size: 14px; color: var(--muted); line-height: 1.4; }
+.ps-ic { display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 16px; background: var(--press); color: var(--cocoa); }
+.ps-ic .i { width: 24px; height: 24px; }
+.p-status[data-state="home"] { background: #f2faef; }
+.p-status[data-state="home"] .ps-ic { background: var(--leaf); color: var(--ok); }
+.p-status[data-state="watch"] { background: #fff8e8; border-color: var(--watch); box-shadow: 0 6px 0 -1px var(--watch); }
+.p-status[data-state="watch"] .ps-ic { background: #ffe9b8; color: var(--watch); }
+.p-status[data-state="urgent"] { background: #fff2f1; border-color: var(--urgent); box-shadow: 0 6px 0 -1px var(--urgent); }
+.p-status[data-state="urgent"] .ps-ic { background: #ffd8d4; color: var(--urgent); }
+.p-status[data-state="done"] .ps-ic { background: var(--peach); color: var(--accent-text); }
+
+/* the timeline: time on the left, an icon on the line, then the title and one line */
+.phone .cards { position: relative; display: grid; gap: 10px; }
+.phone .cards::before { content: ""; position: absolute; left: 63px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
+.phone .cards:empty::before { position: static; display: block; width: auto; background: none; }
+.phone .card { position: relative; display: grid; grid-template-columns: 44px 36px 1fr; align-items: start; gap: 0 10px; margin: 0; padding: 12px 14px 12px 10px; border-radius: 18px; background: var(--card); border: 1.5px solid var(--line); box-shadow: 0 2px 0 var(--line); }
+.phone .card time { padding-top: 7px; font: 600 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); text-align: right; }
+.phone .c-ic { position: relative; z-index: 1; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 12px; background: var(--press); color: var(--cocoa); border: 2px solid var(--card); }
+.phone .c-ic .i { width: 17px; height: 17px; }
+.phone .c-main { min-width: 0; }
+.phone .card b { display: block; margin: 6px 0 2px; font: 900 16px/1.25 var(--display); color: var(--ink); }
+.phone .card p { margin: 0; font-size: 14.5px; line-height: 1.5; color: #4a423a; }
+.phone .card .button { margin-top: 10px; min-height: 40px; padding: 0 16px; background: var(--ink); color: var(--card); border-color: var(--ink); }
+.phone .card.arrived .c-ic { background: var(--leaf); color: var(--ok); }
+.phone .card.arrived { background: var(--card); }
+.phone .card.door .c-ic { background: var(--press); color: var(--muted); }
+.phone .card.door b { color: var(--muted); }
+.phone .card.homework .c-ic { background: var(--sky); color: #2c6aa8; }
+.phone .card.practice .c-ic { background: var(--leaf); color: var(--ok); }
+.phone .card.practice b { color: var(--ink); }
+.phone .card.exercise .c-ic { background: #fff0c2; color: var(--watch); }
+.phone .card.recap .c-ic, .phone .card.song .c-ic { background: var(--peach); color: var(--accent-text); }
+.phone .card.alert.watch { background: #fffbf0; border: 2px solid color-mix(in oklab, var(--watch) 60%, var(--line)); }
+.phone .card.alert.watch .c-ic { background: #ffe9b8; color: var(--watch); }
+.phone .card.alert.watch b { color: var(--watch); }
+.phone .card.alert.urgent { background: #fff4f3; border: 2.5px solid var(--urgent); padding: 11px 13px 11px 9px; }
+.phone .card.alert.urgent .c-ic { background: #ffd8d4; color: var(--urgent); }
+.phone .card.alert.urgent b { color: var(--urgent); }
+.phone .card .lines { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--peach); font: 700 15px/1.6 var(--display); }
+.phone .card audio { margin-top: 8px; }
+.phone #feed:empty::before { content: "Nothing yet today. Arrivals and check-ins show up here."; padding: 14px 16px; border-radius: 18px; border: 1.5px dashed var(--line); text-align: center; }
+
+/* messages, memory, rules */
+.phone .p-box .row { margin: 6px 0; }
+.p-note-form { flex-wrap: nowrap !important; }
+.p-note-form input { flex: 1; min-width: 0; }
+.p-note-form button { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.phone #rec { background: var(--sun); border-color: var(--sun); box-shadow: 0 4px 0 -1px var(--sun-deep); }
+.phone .memory { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.phone .memory li { display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 12px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); font-size: 15px; }
+.phone .memory .kind { flex: none; padding: 3px 9px; border-radius: 999px; background: var(--peach); color: var(--accent-text); font: 700 12px/1.3 var(--display); margin: 0; }
+.phone .memory button { margin-left: auto; flex: none; min-height: 32px; padding: 0 12px; font-size: 13px; }
+.phone #facts:empty::before, .phone #threads:empty::before { margin: 0; padding: 8px 2px; }
+.phone .rules { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.phone .rules li { display: flex; gap: 10px; align-items: flex-start; margin: 0; font-size: 14.5px; line-height: 1.45; color: #4a423a; }
+.phone .rules .i { flex: none; margin-top: 2px; color: var(--ok); }

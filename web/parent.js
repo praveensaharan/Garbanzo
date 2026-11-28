@@ -6,7 +6,7 @@ const $ = (s) => document.querySelector(s);
 const CHILD = new URLSearchParams(location.search).get("child") || "hana";
 
 function card(msg) {
-  if (msg.type === "reset") { $("#feed").replaceChildren(); loadMemory().catch(() => {}); return; }   // the demo started again
+  if (msg.type === "reset") { $("#feed").replaceChildren(); resetStatus(); loadMemory().catch(() => {}); return; }   // the demo started again
   const li = document.createElement("li");
   li.className = `card ${msg.type} ${msg.severity || ""}`;
   const title = {
@@ -29,21 +29,51 @@ function card(msg) {
     song: () => SONG_KIND[msg.kind] || "",
     exercise: () => msg.line,
   }[msg.type]?.() ?? "";
-  li.innerHTML = `<b></b><small></small><p></p>`;
+  // one timeline row: the time, an icon for the kind of thing, the title and one line
+  li.innerHTML = `<time></time><span class="c-ic"><svg class="i" aria-hidden="true"><use href="#i-${ICON[msg.type] || "bell"}"/></svg></span><div class="c-main"><b></b><p></p></div>`;
+  li.querySelector("time").textContent = msg.at || "";
   li.querySelector("b").textContent = title;
-  li.querySelector("small").textContent = msg.at ? ` ${msg.at}` : "";
   li.querySelector("p").textContent = body;
-  if (msg.type === "song") songParts(li, msg);
+  status(msg);
+  const main = li.querySelector(".c-main");
+  if (msg.type === "song") songParts(main, msg);
   if (msg.type === "alert") {
     const a = document.createElement("a");
     a.href = "tel:"; // the real app would hold the tablet's call link
     a.className = "button";
     a.innerHTML = `<svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>Call`;
-    li.append(a);
+    main.append(a);
     if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.([200, 100, 200]); // Chrome blocks it before a tap
   }
   $("#feed").prepend(li);
 }
+
+// The icon for each kind of thing on the timeline.
+const ICON = { alert: "bell", arrived: "home", door: "door", homework: "pencil", recap: "heart", song: "music", exercise: "move", practice: "lock" };
+
+// The status card at the top answers the two questions a parent has: is she home, and is anything wrong?
+const today = { home: null, worry: null };
+function status(msg) {
+  if (msg.type === "arrived") today.home = msg.at;
+  if (msg.type === "alert") today.worry = msg;
+  if (msg.type === "recap") today.picked = msg.at || true;
+  const box = $("#status");
+  if (!box) return;
+  let state = "away", title = `${NAME} isn’t home yet`, line = "You’ll see it here the moment she says ただいま.";
+  if (today.home) { state = "home"; title = `${NAME} is home`; line = `Since ${today.home}. Nothing needs you right now.`; }
+  if (today.worry) {
+    state = today.worry.severity === "urgent" ? "urgent" : "watch";
+    title = today.worry.severity === "urgent" ? "Call now" : "Check in when you can";
+    line = `${today.worry.at ? today.worry.at + " · " : ""}${today.worry.message || ""}`;
+  }
+  if (today.picked) { state = "done"; title = "You’re home together"; line = "Today’s summary is below."; }
+  box.dataset.state = state;
+  $("#status-title").textContent = title;
+  $("#status-line").textContent = line;
+  box.querySelector("use").setAttribute("href", `#i-${{ away: "home", home: "home", watch: "bell", urgent: "phone", done: "heart" }[state]}`);
+}
+function resetStatus() { today.home = null; today.worry = null; today.picked = null; status({}); }
+const NAME = CHILD.charAt(0).toUpperCase() + CHILD.slice(1);
 
 // Today's song: the words (never the child's own words), their English, and the recording to keep.
 const SONG_KIND = {
