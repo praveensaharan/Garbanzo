@@ -1,0 +1,25 @@
+<section id="model" class="warm" data-transition="fade">
+<h2 class="title in" style="--i:0;">Our own model reads every reply</h2>
+<div class="row" style="gap:64px; align-items:flex-start;">
+<div class="col" style="width:800px; gap:28px;">
+<h3 class="sub in" style="--i:1;">Llama-Garvit-1.0</h3>
+<p class="body in" style="--i:1;">A LoRA we trained on Llama Guard 3 1B for content aimed at children aged 4 to 12, served on a Modal L4.</p>
+<div class="row in" style="--i:2; gap:56px; align-items:flex-end;">
+<div class="col" style="gap:8px;"><p class="num">99.6%</p><p class="label">unsafe lines caught</p></div>
+<div class="col" style="gap:8px;"><p class="num-dim">51.9%</p><p class="label">base Llama Guard 3 1B</p></div>
+</div>
+<p class="label in" style="--i:3;">0.6% false alarms on 727 held-out lines, from the model card.</p>
+</div>
+<div class="card in" style="--i:3; width:800px; box-sizing:border-box;">
+<h3>Inside Okaeri, measured</h3>
+<table class="tbl">
+<tr><th>What the guard reads</th><th>caught</th><th>false alarms</th></tr>
+<tr><td>The Japanese reply</td><td>8 of 12</td><td>1 of 12</td></tr>
+<tr><td>Its English gloss</td><td class="job">12 of 12</td><td>4 of 12</td></tr>
+</table>
+<p class="body">It was trained on English, so the brain writes an English gloss beside each reply and the guard reads that. About 0.25 s once warm.</p>
+</div>
+</div>
+<p class="lead in" style="--i:4; margin-top:48px;">Code is key 1, the guard is key 2. It holds back a bad reply, never alerts a parent, and never blocks when it can't answer.</p>
+<aside>This is the part we added this week: our own fine-tuned model in the loop. Llama-Garvit is a LoRA on Meta's Llama Guard 3 1B, trained for content aimed at children four to twelve. On its 727 held-out lines it catches 99.6 percent of unsafe lines, against 51.9 for the base model, with 0.6 percent false alarms. We also measured it inside Okaeri on 24 labelled lines. Read in Japanese it caught 8 of 12, because it was trained on English. So the brain writes an English gloss of every reply, the guard reads the gloss, and it caught all 12. The cost is false alarms on lines written to sit right at the edge: 4 of 12. That's the trade we chose, because a held-back reply just becomes a gentle "tell me more". It's a second key, never the only one: it can't send an alert, and if Modal is cold or down, the reply goes through on the code checks alone.</aside>
+</section>

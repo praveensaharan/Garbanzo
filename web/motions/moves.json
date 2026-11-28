@@ -1,0 +1,123 @@
+{
+  "steps": [
+    {
+      "id": "nobi",
+      "name": "のびのび",
+      "en": "Stretch up",
+      "say": "うでを うえに、のびーる",
+      "file": "/static/motions/nobi.vrma",
+      "counts": 8,
+      "duration_ms": 4800
+    },
+    {
+      "id": "yoko",
+      "name": "よこまげ",
+      "en": "Side bend",
+      "say": "よこに、ぐーっと まげて",
+      "file": "/static/motions/yoko.vrma",
+      "counts": 8,
+      "duration_ms": 4800
+    },
+    {
+      "id": "hiza",
+      "name": "ひざまげ",
+      "en": "Knee bend",
+      "say": "ひざを まげて、のばして",
+      "file": "/static/motions/hiza.vrma",
+      "counts": 8,
+      "duration_ms": 4800
+    },
+    {
+      "id": "ashibumi",
+      "name": "あしぶみ",
+      "en": "March on the spot",
+      "say": "その ばで、あしぶみ",
+      "file": "/static/motions/ashibumi.vrma",
+      "counts": 8,
+      "duration_ms": 4800
+    },
+    {
+      "id": "dance",
+      "name": "おかえりダンス",
+      "en": "The Okaeri dance",
+      "say": "ゆらゆら、てを ふって",
+      "file": "/static/motions/dance.vrma",
+      "counts": 8,
+      "duration_ms": 4800
+    }
+  ],
+  "routines": {
+    "genki": {
+      "file": "/static/motions/routine-genki.vrma",
+      "count_ms": 600,
+      "lead_in": 2,
+      "counts": 8,
+      "duration_ms": 18600,
+      "steps": [
+        {
+          "id": "nobi",
+          "name": "のびのび",
+          "en": "Stretch up",
+          "say": "うでを うえに、のびーる",
+          "start_ms": 0,
+          "go_ms": 1200,
+          "end_ms": 6000
+        },
+        {
+          "id": "yoko",
+          "name": "よこまげ",
+          "en": "Side bend",
+          "say": "よこに、ぐーっと まげて",
+          "start_ms": 6000,
+          "go_ms": 7200,
+          "end_ms": 12000
+        },
+        {
+          "id": "dance",
+          "name": "おかえりダンス",
+          "en": "The Okaeri dance",
+          "say": "ゆらゆら、てを ふって",
+          "start_ms": 12000,
+          "go_ms": 13200,
+          "end_ms": 18000
+        }
+      ]
+    },
+    "ugoku": {
+      "file": "/static/motions/routine-ugoku.vrma",
+      "count_ms": 600,
+      "lead_in": 2,
+      "counts": 8,
+      "duration_ms": 18600,
+      "steps": [
+        {
+          "id": "hiza",
+          "name": "ひざまげ",
+          "en": "Knee bend",
+          "say": "ひざを まげて、のばして",
+          "start_ms": 0,
+          "go_ms": 1200,
+          "end_ms": 6000
+        },
+        {
+          "id": "ashibumi",
+          "name": "あしぶみ",
+          "en": "March on the spot",
+          "say": "その ばで、あしぶみ",
+          "start_ms": 6000,
+          "go_ms": 7200,
+          "end_ms": 12000
+        },
+        {
+          "id": "dance",
+          "name": "おかえりダンス",
+          "en": "The Okaeri dance",
+          "say": "ゆらゆら、てを ふって",
+          "start_ms": 12000,
+          "go_ms": 13200,
+          "end_ms": 18000
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "v": 5,
+  "createdOnFiles": {"v": 1, "at": "2026-11-22T05:10:00Z"},
+  "lists": "css",
+  "format": {"v": 1, "shared": ["project/deck.css"]},
+  "title": "Okaeri pitch deck",
+  "order": ["cover", "problem", "demo", "moments", "door", "homework", "signature", "how", "model", "stack", "trust", "close"],
+  "sections": {
+    "s1": {"description": "Why: a child comes home to an empty flat, and nobody says おかえり.", "start": "cover"},
+    "s2": {"description": "What Okaeri does at the door, shown live and in real screens.", "start": "demo"},
+    "s3": {"description": "How it is built: code decides, our own model guards, the sponsors each do one job.", "start": "how"},
+    "s4": {"description": "Close: what it will never do, and what comes next.", "start": "trust"}
+  },
+  "faces": {
+    "zen-maru-gothic": {"family": "Zen Maru Gothic", "href": "https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap"},
+    "nunito-sans": {"family": "Nunito Sans", "href": "https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap"}
+  },
+  "designSystems": []
+}

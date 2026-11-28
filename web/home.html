@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Okaeri: a hello at the door after school</title>
+  <meta name="description" content="Okaeri is a companion on a tablet by the front door. It greets your child, remembers their day, and tells you what matters, never what they said.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&display=swap">
+  <link rel="stylesheet" href="/static/home.css">
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="slab">
+    <div class="container">
+      <a class="wordmark" href="/" aria-label="Okaeri, home">おかえり<span>Okaeri</span></a>
+      <nav aria-label="Demo">
+        <a href="/parent">Parent phone</a>
+        <a href="/tablet">Tablet demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container">
+        <div class="hero-text">
+          <h1 id="hero-title">Who says <span class="word" lang="ja">おかえり</span> when you’re at work?</h1>
+          <p class="lead">Okaeri greets your child and tells you what matters, never their words.</p>
+          <div class="actions">
+            <a class="btn" href="/tablet">Open the tablet demo</a>
+            <a class="btn btn--quiet" href="/parent">Open the parent phone</a>
+          </div>
+        </div>
+        <figure class="hero-shot" data-slot="hero" data-kind="product" data-alt="The genkan tablet: the chick waves as Hana comes home">
+          <img src="/static/img/tablet-arrival.webp" width="1600" height="921" alt="Okaeri's chick waving from the tablet in a warm entrance hall" fetchpriority="high">
+        </figure>
+      </div>
+    </section>
+
+    <section class="section section--band" aria-labelledby="bot-title">
+      <div class="container">
+        <div class="head">
+          <h2 id="bot-title">Isn’t it just a chatbot?</h2>
+          <p class="lead">It speaks first when your child walks in, remembers yesterday’s quarrel and checks the sums.</p>
+        </div>
+        <div class="switch" data-switch>
+          <div class="seg" role="tablist" aria-label="Four moments" hidden>
+            <button type="button" role="tab" id="t-home" aria-controls="p-home" aria-selected="true">Coming home</button>
+            <button type="button" role="tab" id="t-hw" aria-controls="p-hw" aria-selected="false" tabindex="-1">Homework</button>
+            <button type="button" role="tab" id="t-worry" aria-controls="p-worry" aria-selected="false" tabindex="-1">A worrying moment</button>
+            <button type="button" role="tab" id="t-pickup" aria-controls="p-pickup" aria-selected="false" tabindex="-1">Pickup</button>
+          </div>
+          <div class="moment" role="tabpanel" id="p-home" aria-labelledby="t-home">
+            <div class="moment-text">
+              <h3>It speaks first, with yesterday in mind</h3>
+              <p>Hana walks in. Okaeri notices with no face recognition, waves, passes on Mom’s note and asks about yesterday’s quarrel.</p>
+            </div>
+            <figure class="screen natural on-band" data-slot="moment-home" data-kind="product" data-alt="The tablet after the greeting, with the conversation open">
+              <img src="/static/img/tablet-full.webp" width="1600" height="1370" alt="The tablet: the chick, the controls and the greeting in the conversation log" loading="lazy">
+            </figure>
+          </div>
+          <div class="moment" role="tabpanel" id="p-hw" aria-labelledby="t-hw">
+            <div class="moment-text">
+              <h3>Homework: the model reads, code marks</h3>
+              <p>Hana holds up a sums worksheet. Code works out every answer and gives a hint, never the answer. You see the score.</p>
+            </div>
+            <figure class="screen natural on-band" data-slot="moment-homework" data-kind="product" data-alt="The homework check on the tablet: the worksheet photo and a mark for each sum">
+              <img src="/static/img/tablet-homework.webp" width="1200" height="1020" alt="The homework check: Hana's worksheet photo, 6 of 9 right, with もういちど on two sums and まだ on a blank one" loading="lazy">
+            </figure>
+          </div>
+          <div class="moment moment--phone" role="tabpanel" id="p-worry" aria-labelledby="t-worry">
+            <div class="moment-text">
+              <h3>Code spots the worry, your phone buzzes</h3>
+              <p>Rules catch “pushed”, a stranger, smoke or a secret. The face turns caring; you get a check-in.</p>
+            </div>
+            <figure class="screen natural on-band" data-slot="moment-worry" data-kind="product" data-alt="The check-in alert on the parent phone">
+              <img src="/static/img/phone-alert-card.webp" width="780" height="610" alt="The parent phone: Check in, 15:40. Hana mentioned being hurt or pushed by someone. Hana is at home and calm. Please check in." loading="lazy">
+            </figure>
+          </div>
+          <div class="moment moment--phone" role="tabpanel" id="p-pickup" aria-labelledby="t-pickup">
+            <div class="moment-text">
+              <h3>At pickup, one thing to ask about</h3>
+              <p>It sums up the day’s log and ends on something nice: the frog drawing.</p>
+            </div>
+            <figure class="screen natural on-band" data-slot="moment-pickup" data-kind="product" data-alt="The pickup summary on the parent phone">
+              <img src="/static/img/phone-recap-card.webp" width="780" height="518" alt="The parent phone: Pickup summary. At 15:40 Hana mentioned being hurt or pushed. Ask Hana about the frog drawing." loading="lazy">
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--l" aria-labelledby="words-title">
+      <div class="container">
+        <div class="head">
+          <h2 id="words-title">Will I read what my child says?</h2>
+          <p class="lead">No. The words stay on the tablet. You get the reason and the time.</p>
+        </div>
+        <div class="pair">
+          <div class="said">
+            <p class="said-meta">On the tablet, 15:40</p>
+            <blockquote lang="ja"><span class="word">きょう、</span><span class="word">やすみじかんに</span> <span class="word">おされた</span></blockquote>
+            <p>“Today at recess, I got pushed.” Okaeri answers kindly and says it will tell Mom.</p>
+          </div>
+          <figure>
+            <div class="gets natural" data-slot="alert" data-kind="product" data-alt="The check-in alert on the parent phone, cropped to the card">
+              <img src="/static/img/phone-alert-card.webp" width="780" height="610" alt="The alert as the parent sees it: Hana mentioned being hurt or pushed by someone. Please check in." loading="lazy">
+            </div>
+            <figcaption>On your phone: the reason, the time and a call button.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--l" aria-labelledby="rules-title">
+      <div class="container">
+        <div class="head">
+          <h2 id="rules-title">Who decides what it says?</h2>
+          <p class="lead">The model suggests; code decides.</p>
+        </div>
+        <ul class="rows">
+          <li><h3>Red flags are code</h3><p>Once caught, a worry is never downgraded.</p></li>
+          <li><h3>Urgent gets a tested line</h3><p>A stranger or smoke skips the model for a fixed, safe reply.</p></li>
+          <li><h3>Homework answers are code’s</h3><p>The model only reads the sheet. Code marks it and hints, never tells.</p></li>
+          <li><h3>Our own model reads every reply</h3><p>Llama-Garvit, a child-safety guard we fine-tuned, checks each line first.</p></li>
+          <li><h3>It hands back to you</h3><p>A daily limit, then go play. No safety secrets kept.</p></li>
+          <li><h3>Nothing biometric</h3><p>No face recognition, and it never speaks in your voice.</p></li>
+        </ul>
+      </div>
+    </section>
+
+        <section class="band" aria-labelledby="close-title">
+      <div class="container">
+        <div class="band-text">
+          <h2 id="close-title">Put it by the door</h2>
+          <p class="lead">Open the demo on a tablet and the parent page on your phone, then say ただいま.</p>
+          <div class="actions">
+            <a class="btn" href="/tablet">Open the tablet demo</a>
+          </div>
+        </div>
+        <figure>
+          <div class="last-shot natural" data-slot="memory" data-kind="product" data-alt="The memory book on the parent phone">
+            <img src="/static/img/phone-memory-book.webp" width="780" height="823" alt="The memory book: likes, friends and routines, each with a delete button, and one unfinished story" loading="lazy">
+          </div>
+          <figcaption>The memory book on your phone. Delete anything.</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <footer class="colophon">
+    <div class="container">
+      <div>
+        <a class="wordmark" href="/" aria-label="Okaeri, home">おかえり</a>
+        <p>A hackathon build for AI Tinkerers Tokyo with Perxona and ElevenLabs, November 2026. The face is the Perxona Connect Kit, the voice and ears are ElevenLabs, and the brain is a GPT model on Microsoft Foundry. The family on these screens is made up. Icons from Lucide.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/tablet">Tablet demo</a>
+        <a href="/parent">Parent phone</a>
+        <a href="/api/health">Health</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    // The switcher: with script, one moment at a time; without it, all four in order.
+    for (const box of document.querySelectorAll("[data-switch]")) {
+      const tabs = [...box.querySelectorAll('[role="tab"]')];
+      const show = (tab, focus) => {
+        for (const t of tabs) {
+          const on = t === tab;
+          t.setAttribute("aria-selected", String(on));
+          t.tabIndex = on ? 0 : -1;
+          document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+        }
+        if (focus) tab.focus();
+      };
+      box.querySelector('[role="tablist"]').hidden = false;
+      show(tabs[0], false);
+      tabs.forEach((t, i) => {
+        t.addEventListener("click", () => show(t, false));
+        t.addEventListener("keydown", (e) => {
+          const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+          if (step) { e.preventDefault(); show(tabs[(i + step + tabs.length) % tabs.length], true); }
+          if (e.key === "Home") { e.preventDefault(); show(tabs[0], true); }
+          if (e.key === "End") { e.preventDefault(); show(tabs[tabs.length - 1], true); }
+        });
+      });
+    }
+  </script>
+  <script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
+  document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+[project]
+name = "okaeri"
+version = "0.2.0"
+description = "A front-door companion for the after-school hours: greets the child, remembers the day, alerts a parent (never a transcript)."
+requires-python = ">=3.11"
+readme = "README.md"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

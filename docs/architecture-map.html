@@ -1,0 +1,740 @@
+<title>Okaeri Architecture</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column (~68ch) with each diagram breaking out to a wider figure panel; sections run top to bottom in the order a judge's questions usually go. */
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --ink: #1a2030;
+  --muted: #586276;
+  --line: #d8dde6;
+  --line-strong: #96a0b3;
+  --row: #eef1f5;
+  --code: #2a5b8e;      /* code decides */
+  --code-tint: #e3edf8;
+  --model: #9c5a00;     /* the model proposes */
+  --model-tint: #fff0d3;
+  --ours: #2d7649;      /* our own safety model */
+  --ours-tint: #e1f2e7;
+  --alert: #b3261e;
+  --alert-tint: #fbe4e2;
+  --f-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --f-body: "Inter", "Noto Sans JP", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10131a; --surface: #171b24; --ink: #e6e9ef; --muted: #9aa3b5; --line: #29303c; --line-strong: #5c6578;
+    --row: #1e2330; --code: #88b7e7; --code-tint: #14253a; --model: #f2ad4a; --model-tint: #362710;
+    --ours: #76c997; --ours-tint: #12291b; --alert: #f28b82; --alert-tint: #391613; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10131a; --surface: #171b24; --ink: #e6e9ef; --muted: #9aa3b5; --line: #29303c; --line-strong: #5c6578;
+  --row: #1e2330; --code: #88b7e7; --code-tint: #14253a; --model: #f2ad4a; --model-tint: #362710;
+  --ours: #76c997; --ours-tint: #12291b; --alert: #f28b82; --alert-tint: #391613; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; }
+.prose { max-width: 68ch; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: clamp(30px, 5vw, 44px); font-weight: 600; letter-spacing: -0.01em; }
+h2 { font-size: 26px; font-weight: 600; }
+h3 { font-size: 17px; font-weight: 600; }
+p { margin: 0; }
+code, .mono { font-family: var(--f-mono); font-size: 0.88em; }
+[lang="ja"] { font-family: "Noto Sans JP", var(--f-body); }
+a { color: var(--code); text-underline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--code); outline-offset: 2px; border-radius: 3px; }
+
+header.top { padding-block: 40px 28px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.top .wrap { display: grid; gap: 14px; }
+.eyebrow { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.lede { font-size: 18px; max-width: 62ch; }
+.rule { font-family: var(--f-display); font-weight: 600; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; }
+
+section { padding-block: 40px 8px; display: grid; gap: 16px; scroll-margin-top: 16px; }
+section > .intro { color: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; list-style: none; padding: 0; margin: 0; font-size: 13.5px; color: var(--muted); }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.sw { width: 22px; height: 14px; border-radius: 4px; border: 1.5px solid; display: inline-block; }
+.sw-code { background: var(--code-tint); border-color: var(--code); }
+.sw-model { background: var(--model-tint); border-color: var(--model); }
+.sw-ours { background: var(--ours-tint); border-color: var(--ours); }
+.sw-svc { background: var(--surface); border-color: var(--line-strong); border-style: dashed; }
+.sw-alert { background: var(--alert-tint); border-color: var(--alert); }
+
+figure { margin: 0; display: grid; gap: 10px; }
+.fig { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; overflow-x: auto; }
+figcaption { font-size: 14px; color: var(--muted); max-width: 80ch; }
+
+/* diagrams: every colour comes from the tokens above */
+.d { display: block; width: 100%; height: auto; color: var(--ink); }
+.d.wide { min-width: 780px; }
+.d.tall { min-width: 640px; max-width: 900px; margin-inline: auto; }
+.d.small { min-width: 600px; max-width: 900px; }
+.d text { font-family: var(--f-body); fill: currentColor; font-size: 12px; }
+.d .t-h { font-size: 13.5px; font-weight: 600; }
+.d .t-b { font-size: 12.5px; font-weight: 600; }
+.d .t-m { fill: var(--muted); font-size: 11.5px; }
+.d .t-s { fill: var(--muted); font-size: 11px; }
+.d .t-al { fill: var(--alert); font-size: 11px; }
+.d .ln { stroke: currentColor; stroke-width: 1.4; fill: none; }
+.d .ln-al { stroke: var(--alert); stroke-width: 1.6; fill: none; }
+.d .ln-faint { stroke: var(--line); stroke-width: 1; }
+.d .mk { fill: currentColor; }
+.d .mk-al { fill: var(--alert); }
+.d .b-svc { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.d .b-dev { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.2; }
+.d .b-row { fill: var(--row); stroke: var(--line); stroke-width: 1; }
+.d .b-code { fill: var(--code-tint); stroke: var(--code); stroke-width: 1.2; }
+.d .b-model { fill: var(--model-tint); stroke: var(--model); stroke-width: 1.6; }
+.d .b-ours { fill: var(--ours-tint); stroke: var(--ours); stroke-width: 1.4; }
+.d .b-alert { fill: var(--alert-tint); stroke: var(--alert); stroke-width: 1.2; }
+
+.say { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--code); border-radius: 10px; padding: 14px 18px; max-width: 80ch; }
+.say h3 { margin-bottom: 6px; font-size: 15px; }
+
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+th { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+td .mono { color: var(--muted); white-space: nowrap; }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; min-width: 0; }
+.panel h3 { margin-bottom: 8px; }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 0; font-size: 14.5px; }
+.kv dt { color: var(--ink); }
+.kv dd { margin: 0; font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; }
+
+.qa { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.q h3 { font-size: 16px; }
+.q p, .q li { font-size: 14.5px; }
+.q ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.where { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.tag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--model); border: 1px solid var(--model); border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px; }
+
+.checklist { display: grid; gap: 8px; padding-left: 20px; margin: 0; max-width: 80ch; }
+footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html { scroll-behavior: smooth; }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">AI Tinkerers Tokyo × Perxona × ElevenLabs · Sat 28 Nov 2026</p>
+    <h1>How おかえり Okaeri works</h1>
+    <p class="lede">A companion on a tablet by the front door for the hours after school. One rule runs through every part: <span class="rule">the model proposes, code decides, a parent stays in charge.</span></p>
+    <nav class="toc" aria-label="Sections">
+      <a href="#system">The system</a>
+      <a href="#turn">One turn</a>
+      <a href="#flows">Other flows</a>
+      <a href="#memory">Memory</a>
+      <a href="#fallbacks">When something fails</a>
+      <a href="#privacy">What goes where</a>
+      <a href="#numbers">Speed and spending</a>
+      <a href="#qa">Judge questions</a>
+      <a href="#saturday">Before Saturday</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="system">
+  <h2>The system at a glance</h2>
+  <p class="prose">Three devices and four outside services. The tablet and the phone only ever talk to the Okaeri server, and the server is the only thing holding API keys. The one exception is the Perxona face, which the tablet loads itself.</p>
+  <ul class="legend" aria-label="Colour key">
+    <li><span class="sw sw-code"></span>Code decides</li>
+    <li><span class="sw sw-model"></span>The model proposes</li>
+    <li><span class="sw sw-ours"></span>Our own safety model</li>
+    <li><span class="sw sw-svc"></span>Outside service</li>
+    <li><span class="sw sw-alert"></span>Reaches the parent as an alert</li>
+  </ul>
+  <figure>
+    <div class="fig">
+      <svg class="d wide" viewBox="0 0 1100 600" role="img" aria-label="System map. The tablet and the parent's phone talk only to the Okaeri server. The server alone calls ElevenLabs, Microsoft Foundry and our guard model on Modal. The tablet loads the Perxona face.">
+        <defs>
+          <marker id="a-sys" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
+        </defs>
+
+        <rect class="b-svc" x="41" y="16" width="220" height="84" rx="10"/>
+        <text class="t-h" x="151" y="42" text-anchor="middle">Perxona Connect Kit</text>
+        <text class="t-m" x="151" y="62" text-anchor="middle">the chick: 13 emotions,</text>
+        <text class="t-m" x="151" y="80" text-anchor="middle">plus our coach (Direct)</text>
+
+        <rect class="b-svc" x="330" y="16" width="200" height="84" rx="10"/>
+        <text class="t-h" x="430" y="42" text-anchor="middle">ElevenLabs</text>
+        <text class="t-m" x="430" y="62" text-anchor="middle">v4 voice · Scribe v3</text>
+        <text class="t-m" x="430" y="80" text-anchor="middle">Music v2.5</text>
+
+        <rect class="b-model" x="570" y="16" width="200" height="84" rx="10"/>
+        <text class="t-h" x="670" y="42" text-anchor="middle">Microsoft Foundry</text>
+        <text class="t-m" x="670" y="62" text-anchor="middle">gpt5mini, strict JSON</text>
+        <text class="t-m" x="670" y="80" text-anchor="middle">the brain: proposes only</text>
+
+        <rect class="b-ours" x="839" y="16" width="220" height="84" rx="10"/>
+        <text class="t-h" x="949" y="42" text-anchor="middle">Modal, one L4 GPU</text>
+        <text class="t-m" x="949" y="62" text-anchor="middle">Llama-Garvit-1.0,</text>
+        <text class="t-m" x="949" y="80" text-anchor="middle">our child-safety model</text>
+
+        <line class="ln" x1="151" y1="104" x2="151" y2="186" marker-start="url(#a-sys)" marker-end="url(#a-sys)"/>
+        <text class="t-s" x="160" y="142">presenter.js,</text>
+        <text class="t-s" x="160" y="156">presentWithAudio()</text>
+        <line class="ln" x1="440" y1="104" x2="440" y2="186" marker-start="url(#a-sys)" marker-end="url(#a-sys)"/>
+        <text class="t-s" x="448" y="142">speak, listen,</text>
+        <text class="t-s" x="448" y="156">sing</text>
+        <line class="ln" x1="640" y1="104" x2="640" y2="186" marker-start="url(#a-sys)" marker-end="url(#a-sys)"/>
+        <text class="t-s" x="648" y="142">context in,</text>
+        <text class="t-s" x="648" y="156">proposal out</text>
+        <line class="ln" x1="690" y1="188" x2="882" y2="104" marker-start="url(#a-sys)" marker-end="url(#a-sys)"/>
+        <text class="t-s" x="800" y="162">reply + gloss in,</text>
+        <text class="t-s" x="800" y="176">safe or not out</text>
+
+        <rect class="b-dev" x="16" y="190" width="270" height="390" rx="14"/>
+        <text class="t-h" x="151" y="216" text-anchor="middle">Tablet by the front door</text>
+        <text class="t-m" x="151" y="234" text-anchor="middle">Chrome, plain JavaScript</text>
+        <rect class="b-row" x="30" y="252" width="242" height="40" rx="8"/>
+        <text x="151" y="277" text-anchor="middle">Perxona avatar: the face</text>
+        <rect class="b-code" x="30" y="304" width="242" height="40" rx="8"/>
+        <text x="151" y="329" text-anchor="middle">Door watcher: movement only</text>
+        <rect class="b-row" x="30" y="356" width="242" height="40" rx="8"/>
+        <text x="151" y="381" text-anchor="middle">Mic: one utterance per turn</text>
+        <rect class="b-row" x="30" y="408" width="242" height="40" rx="8"/>
+        <text x="151" y="433" text-anchor="middle">Camera: homework, exercise</text>
+        <rect class="b-row" x="30" y="460" width="242" height="40" rx="8"/>
+        <text x="151" y="485" text-anchor="middle">Song words with English</text>
+        <text class="t-m" x="151" y="532" text-anchor="middle">Camera frames never</text>
+        <text class="t-m" x="151" y="550" text-anchor="middle">leave the tablet</text>
+
+        <rect class="b-dev" x="410" y="190" width="280" height="390" rx="14"/>
+        <text class="t-h" x="550" y="216" text-anchor="middle">Okaeri server</text>
+        <text class="t-m" x="550" y="234" text-anchor="middle">FastAPI on the laptop; keys stay here</text>
+        <rect class="b-row" x="424" y="252" width="252" height="40" rx="8"/>
+        <text x="550" y="277" text-anchor="middle">Adapters: one per service</text>
+        <rect class="b-code" x="424" y="304" width="252" height="40" rx="8"/>
+        <text x="550" y="329" text-anchor="middle">Guards: rate limits, daily caps</text>
+        <rect class="b-code" x="424" y="356" width="252" height="40" rx="8"/>
+        <text x="550" y="381" text-anchor="middle">Companion: runs each turn</text>
+        <rect class="b-code" x="424" y="408" width="252" height="40" rx="8"/>
+        <text x="550" y="433" text-anchor="middle">Rules: safety, homework, song</text>
+        <rect class="b-row" x="424" y="460" width="252" height="40" rx="8"/>
+        <text x="550" y="485" text-anchor="middle">Memory (SQLite) + usage ledger</text>
+        <text class="t-m" x="550" y="532" text-anchor="middle">The model proposes,</text>
+        <text class="t-m" x="550" y="550" text-anchor="middle">code decides</text>
+
+        <rect class="b-dev" x="814" y="190" width="270" height="390" rx="14"/>
+        <text class="t-h" x="949" y="216" text-anchor="middle">Parent's phone</text>
+        <text class="t-m" x="949" y="234" text-anchor="middle">live over a WebSocket</text>
+        <rect class="b-alert" x="828" y="252" width="242" height="40" rx="8"/>
+        <text x="949" y="277" text-anchor="middle">Alerts: category and time</text>
+        <rect class="b-row" x="828" y="304" width="242" height="40" rx="8"/>
+        <text x="949" y="329" text-anchor="middle">Arrival, homework counts</text>
+        <rect class="b-row" x="828" y="356" width="242" height="40" rx="8"/>
+        <text x="949" y="381" text-anchor="middle">Pickup recap, today's song</text>
+        <rect class="b-row" x="828" y="408" width="242" height="40" rx="8"/>
+        <text x="949" y="433" text-anchor="middle">Voice and text notes</text>
+        <rect class="b-row" x="828" y="460" width="242" height="40" rx="8"/>
+        <text x="949" y="485" text-anchor="middle">Memory book: delete anything</text>
+        <text class="t-m" x="949" y="532" text-anchor="middle">Never a transcript of</text>
+        <text class="t-m" x="949" y="550" text-anchor="middle">what the child said</text>
+
+        <line class="ln" x1="290" y1="300" x2="406" y2="300" marker-end="url(#a-sys)"/>
+        <text class="t-s" x="348" y="290" text-anchor="middle">turn, speech, photo</text>
+        <line class="ln" x1="406" y1="336" x2="290" y2="336" marker-end="url(#a-sys)"/>
+        <text class="t-s" x="348" y="354" text-anchor="middle">reply, face, WAV</text>
+        <line class="ln" x1="694" y1="300" x2="810" y2="300" marker-end="url(#a-sys)"/>
+        <text class="t-s" x="752" y="290" text-anchor="middle">alerts, recap, song</text>
+        <line class="ln" x1="810" y1="336" x2="694" y2="336" marker-end="url(#a-sys)"/>
+        <text class="t-s" x="752" y="354" text-anchor="middle">notes, deletes</text>
+      </svg>
+    </div>
+    <figcaption>Only the server calls a paid service, through one adapter per service (<code>brain.py</code>, <code>voice.py</code>, <code>ears.py</code>, <code>music.py</code>, <code>guard.py</code>), and every paid route sits behind a rate limit and a daily cap. Each integration is optional: with no keys at all, the same flow runs on a rule-based brain, a drawn face and the browser's voice.</figcaption>
+  </figure>
+</section>
+
+<section id="turn">
+  <h2>One turn, step by step</h2>
+  <p class="prose">This is the answer to most safety questions. Of the eleven steps from the child's voice to the chick's reply, the brain is one box. Everything that decides what is said, stored or sent to a parent is plain code, checked by 167 tests.</p>
+  <ul class="legend" aria-label="Colour key">
+    <li><span class="sw sw-code"></span>Code decides</li>
+    <li><span class="sw sw-model"></span>The model proposes</li>
+    <li><span class="sw sw-ours"></span>Our own safety model</li>
+    <li><span class="sw sw-svc"></span>Outside service</li>
+    <li><span class="sw sw-alert"></span>Parent alert</li>
+  </ul>
+  <figure>
+    <div class="fig">
+      <svg class="d tall" viewBox="0 0 1000 916" role="img" aria-label="One child turn. Speech is transcribed by Scribe, then code applies a daily cap and red-flag rules. An urgent flag skips the model and uses a fixed reply. Otherwise the brain proposes a reply, code checks it, our guard model reads it in Japanese and English, code picks the face and voice, writes only allowed memories, and builds any alert from flags alone. ElevenLabs then speaks through the Perxona face.">
+        <defs>
+          <marker id="a-turn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
+          <marker id="a-turn-al" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-al" d="M0,0 L10,5 L0,10 z"/></marker>
+        </defs>
+
+        <rect class="b-row" x="330" y="20" width="340" height="56" rx="10"/>
+        <text class="t-b" x="500" y="44" text-anchor="middle">Hana speaks</text>
+        <text class="t-m" x="500" y="63" text-anchor="middle">the tablet records one utterance</text>
+        <line class="ln" x1="500" y1="78" x2="500" y2="100" marker-end="url(#a-turn)"/>
+
+        <rect class="b-svc" x="330" y="102" width="340" height="56" rx="10"/>
+        <text class="t-b" x="500" y="126" text-anchor="middle">ElevenLabs Scribe v3</text>
+        <text class="t-m" x="500" y="145" text-anchor="middle">speech to text in about 1.3 s</text>
+        <line class="ln" x1="500" y1="160" x2="500" y2="182" marker-end="url(#a-turn)"/>
+
+        <rect class="b-code" x="330" y="184" width="340" height="56" rx="10"/>
+        <text class="t-b" x="500" y="208" text-anchor="middle">① Daily cap</text>
+        <text class="t-m" x="500" y="227" text-anchor="middle">30 turns a day</text>
+        <line class="ln" x1="500" y1="242" x2="500" y2="264" marker-end="url(#a-turn)"/>
+
+        <rect class="b-code" x="330" y="266" width="340" height="56" rx="10"/>
+        <text class="t-b" x="500" y="290" text-anchor="middle">② Red flags, checked by code</text>
+        <text class="t-m" x="500" y="309" text-anchor="middle">Japanese and English; severity only goes up</text>
+        <line class="ln" x1="500" y1="324" x2="500" y2="346" marker-end="url(#a-turn)"/>
+        <text class="t-s" x="510" y="339">not urgent</text>
+
+        <rect class="b-model" x="330" y="348" width="340" height="56" rx="10"/>
+        <text class="t-b" x="500" y="372" text-anchor="middle">③ The brain proposes</text>
+        <text class="t-m" x="500" y="391" text-anchor="middle">reply, English gloss, emotion, memory (JSON)</text>
+        <line class="ln" x1="500" y1="406" x2="500" y2="428" marker-end="url(#a-turn)"/>
+
+        <rect class="b-code" x="330" y="430" width="340" height="56" rx="10"/>
+        <text class="t-b" x="500" y="454" text-anchor="middle">④ Reply safety</text>
+        <text class="t-m" x="500" y="473" text-anchor="middle">no secrets from a parent, no address</text>
+        <line class="ln" x1="500" y1="488" x2="500" y2="510" marker-end="url(#a-turn)"/>
+
+        <rect class="b-ours" x="330" y="512" width="340" height="56" rx="10"/>
+        <text class="t-b" x="500" y="536" text-anchor="middle">Key 2: our guard reads JA and EN</text>
+        <text class="t-m" x="500" y="555" text-anchor="middle">Llama-Garvit-1.0, about 0.25 s when warm</text>
+        <line class="ln" x1="500" y1="570" x2="500" y2="592" marker-end="url(#a-turn)"/>
+
+        <rect class="b-code" x="330" y="594" width="340" height="56" rx="10"/>
+        <text class="t-b" x="500" y="618" text-anchor="middle">⑤ Director picks face and voice</text>
+        <text class="t-m" x="500" y="637" text-anchor="middle">13 emotions; a concern always gets caring</text>
+        <line class="ln" x1="500" y1="652" x2="500" y2="674" marker-end="url(#a-turn)"/>
+
+        <rect class="b-code" x="330" y="676" width="340" height="56" rx="10"/>
+        <text class="t-b" x="500" y="700" text-anchor="middle">⑥ Memory: allowed writes only</text>
+        <text class="t-m" x="500" y="719" text-anchor="middle">7 kinds of fact, legal story moves</text>
+        <line class="ln" x1="500" y1="734" x2="500" y2="756" marker-end="url(#a-turn)"/>
+
+        <rect class="b-code" x="330" y="758" width="340" height="56" rx="10"/>
+        <text class="t-b" x="500" y="782" text-anchor="middle">⑦ Alert built from flags only</text>
+        <text class="t-m" x="500" y="801" text-anchor="middle">category and time, never the words</text>
+        <line class="ln" x1="500" y1="816" x2="500" y2="838" marker-end="url(#a-turn)"/>
+
+        <rect class="b-svc" x="330" y="840" width="340" height="56" rx="10"/>
+        <text class="t-b" x="500" y="864" text-anchor="middle">ElevenLabs v4 voice → Perxona face</text>
+        <text class="t-m" x="500" y="883" text-anchor="middle">audio tag and emotion picked by code</text>
+
+        <rect class="b-code" x="710" y="184" width="240" height="56" rx="10"/>
+        <text class="t-b" x="830" y="208" text-anchor="middle">Cap reached</text>
+        <text class="t-m" x="830" y="227" text-anchor="middle">a wrap-up line, no model call</text>
+        <line class="ln" x1="672" y1="212" x2="706" y2="212" marker-end="url(#a-turn)"/>
+
+        <rect class="b-code" x="50" y="266" width="240" height="56" rx="10"/>
+        <text class="t-b" x="170" y="290" text-anchor="middle">URGENT: a fixed reply</text>
+        <text class="t-m" x="170" y="309" text-anchor="middle">stranger, fire, blood, self-harm</text>
+        <line class="ln" x1="328" y1="294" x2="294" y2="294" marker-end="url(#a-turn)"/>
+        <path class="ln" d="M170,324 V622 H326" marker-end="url(#a-turn)"/>
+        <text class="t-s" x="180" y="380">the model is</text>
+        <text class="t-s" x="180" y="394">never called</text>
+        <text class="t-s" x="180" y="612">rejoins at ⑤</text>
+
+        <rect class="b-code" x="710" y="430" width="240" height="56" rx="10"/>
+        <text class="t-b" x="830" y="454" text-anchor="middle">WATCH flag</text>
+        <text class="t-m" x="830" y="473" text-anchor="middle">adds <tspan lang="ja">「ママにもつたえておくね」</tspan></text>
+        <line class="ln" x1="672" y1="458" x2="706" y2="458" marker-end="url(#a-turn)"/>
+
+        <rect class="b-ours" x="710" y="512" width="240" height="56" rx="10"/>
+        <text class="t-b" x="830" y="536" text-anchor="middle">Unsafe → a soft line</text>
+        <text class="t-m" x="830" y="555" text-anchor="middle">skipped on red-flag turns</text>
+        <line class="ln" x1="672" y1="540" x2="706" y2="540" marker-end="url(#a-turn)"/>
+
+        <rect class="b-code" x="50" y="676" width="240" height="56" rx="10"/>
+        <text class="t-b" x="170" y="700" text-anchor="middle">Facts from a flagged turn</text>
+        <text class="t-m" x="170" y="719" text-anchor="middle">never sung in today's song</text>
+        <line class="ln" x1="328" y1="704" x2="294" y2="704" marker-end="url(#a-turn)"/>
+
+        <rect class="b-alert" x="710" y="758" width="240" height="56" rx="10"/>
+        <text class="t-b" x="830" y="782" text-anchor="middle">Parent's phone buzzes</text>
+        <text class="t-m" x="830" y="801" text-anchor="middle">an alert, not a transcript</text>
+        <line class="ln-al" x1="672" y1="786" x2="706" y2="786" marker-end="url(#a-turn-al)"/>
+      </svg>
+    </div>
+    <figcaption>Code in <code>okaeri/companion.py</code> (<code>turn</code>), with the rules in <code>safety.py</code>, <code>director.py</code>, <code>memory.py</code> and <code>alerts.py</code>. The guard reads each reply in Japanese and its English gloss together: it reads English far better, but the gloss is written by the model being checked. It skips red-flag turns because it over-flags caring hand-offs, and code already governs those turns.</figcaption>
+  </figure>
+  <div class="say">
+    <h3>If you have fifteen seconds</h3>
+    <p>“The child talks and Scribe writes it down. Code checks for danger first, and if it's urgent the model is skipped entirely. Otherwise the model suggests a reply, and code checks it, our own guard model reads it in Japanese and English, code picks the face and the voice, keeps only allowed memories, and sends the parent an alert made from flags, never words. Then ElevenLabs speaks it through Perxona.”</p>
+  </div>
+</section>
+
+<section id="flows">
+  <h2>The other four flows</h2>
+  <p class="prose">Each flow follows the same pattern: the model does the part only a model can do (greeting, reading a photo, writing words), and code does the deciding and the counting.</p>
+  <figure>
+    <div class="fig">
+      <svg class="d wide" viewBox="0 0 1084 556" role="img" aria-label="Four flows. Exercise: a coach avatar in Perxona Direct mode performs moves written in code while code times the counting voice; the tablet measures movement on the device and code scores effort. Door arrival: the tablet notices movement, code ignores a repeat arrival within 30 minutes, the brain greets first and the parent is told. Homework: the brain transcribes the photo, code marks it and writes the hint, the brain only cheers, and a leak check runs before the parent gets counts. Pickup: code gathers the facts, the brain writes the recap and the song lyrics, both are checked by code, and Eleven Music sings the checked lines.">
+        <defs>
+          <marker id="a-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
+        </defs>
+        <line class="ln-faint" x1="16" y1="144" x2="1068" y2="144"/>
+        <line class="ln-faint" x1="16" y1="284" x2="1068" y2="284"/>
+
+        <text class="t-h" x="16" y="66">Door arrival</text>
+        <text class="t-m" x="16" y="84">it speaks first</text>
+
+        <rect class="b-row" x="176" y="24" width="164" height="96" rx="10"/>
+        <text class="t-b" x="258" y="56" text-anchor="middle">Tablet camera</text>
+        <text class="t-m" x="258" y="78" text-anchor="middle">64×48 grey copy,</text>
+        <text class="t-m" x="258" y="96" text-anchor="middle">compared 5× a second</text>
+        <line class="ln" x1="342" y1="72" x2="356" y2="72" marker-end="url(#a-flow)"/>
+        <rect class="b-code" x="358" y="24" width="164" height="96" rx="10"/>
+        <text class="t-b" x="440" y="56" text-anchor="middle">Movement over 7%</text>
+        <text class="t-m" x="440" y="78" text-anchor="middle">the camera turns off;</text>
+        <text class="t-m" x="440" y="96" text-anchor="middle">it can't tell who</text>
+        <line class="ln" x1="524" y1="72" x2="538" y2="72" marker-end="url(#a-flow)"/>
+        <rect class="b-code" x="540" y="24" width="164" height="96" rx="10"/>
+        <text class="t-b" x="622" y="56" text-anchor="middle">30-minute rule</text>
+        <text class="t-m" x="622" y="78" text-anchor="middle">a second arrival</text>
+        <text class="t-m" x="622" y="96" text-anchor="middle">in 30 min is ignored</text>
+        <line class="ln" x1="706" y1="72" x2="720" y2="72" marker-end="url(#a-flow)"/>
+        <rect class="b-model" x="722" y="24" width="164" height="96" rx="10"/>
+        <text class="t-b" x="804" y="56" text-anchor="middle">Brain greets first</text>
+        <text class="t-m" x="804" y="78" text-anchor="middle">Mom's note, then</text>
+        <text class="t-m" x="804" y="96" text-anchor="middle">yesterday's story</text>
+        <line class="ln" x1="888" y1="72" x2="902" y2="72" marker-end="url(#a-flow)"/>
+        <rect class="b-row" x="904" y="24" width="164" height="96" rx="10"/>
+        <text class="t-b" x="986" y="56" text-anchor="middle">Parent's phone</text>
+        <text class="t-m" x="986" y="78" text-anchor="middle">“Hana got home</text>
+        <text class="t-m" x="986" y="96" text-anchor="middle">at 15:40”</text>
+
+        <text class="t-h" x="16" y="206">Homework</text>
+        <text class="t-m" x="16" y="224">code marks it</text>
+
+        <rect class="b-row" x="176" y="164" width="164" height="96" rx="10"/>
+        <text class="t-b" x="258" y="196" text-anchor="middle">Worksheet photo</text>
+        <text class="t-m" x="258" y="218" text-anchor="middle">read in memory,</text>
+        <text class="t-m" x="258" y="236" text-anchor="middle">never saved</text>
+        <line class="ln" x1="342" y1="212" x2="356" y2="212" marker-end="url(#a-flow)"/>
+        <rect class="b-model" x="358" y="164" width="164" height="96" rx="10"/>
+        <text class="t-b" x="440" y="196" text-anchor="middle">Brain transcribes</text>
+        <text class="t-m" x="440" y="218" text-anchor="middle">copies each problem,</text>
+        <text class="t-m" x="440" y="236" text-anchor="middle">never solves one</text>
+        <line class="ln" x1="524" y1="212" x2="538" y2="212" marker-end="url(#a-flow)"/>
+        <rect class="b-code" x="540" y="164" width="164" height="96" rx="10"/>
+        <text class="t-b" x="622" y="196" text-anchor="middle">homework.py marks</text>
+        <text class="t-m" x="622" y="218" text-anchor="middle">exact answers, marks,</text>
+        <text class="t-m" x="622" y="236" text-anchor="middle">one hint, no answer</text>
+        <line class="ln" x1="706" y1="212" x2="720" y2="212" marker-end="url(#a-flow)"/>
+        <rect class="b-model" x="722" y="164" width="164" height="96" rx="10"/>
+        <text class="t-b" x="804" y="196" text-anchor="middle">Brain cheers</text>
+        <text class="t-m" x="804" y="218" text-anchor="middle">one sentence; it never</text>
+        <text class="t-m" x="804" y="236" text-anchor="middle">sees an answer</text>
+        <line class="ln" x1="888" y1="212" x2="902" y2="212" marker-end="url(#a-flow)"/>
+        <rect class="b-code" x="904" y="164" width="164" height="96" rx="10"/>
+        <text class="t-b" x="986" y="196" text-anchor="middle">Leak check</text>
+        <text class="t-m" x="986" y="218" text-anchor="middle">then the phone gets</text>
+        <text class="t-m" x="986" y="236" text-anchor="middle">counts and what to practise</text>
+
+        <text class="t-h" x="16" y="340">Pickup and</text>
+        <text class="t-h" x="16" y="358">today's song</text>
+        <text class="t-m" x="16" y="376">the parent gets home</text>
+
+        <rect class="b-code" x="176" y="304" width="164" height="96" rx="10"/>
+        <text class="t-b" x="258" y="336" text-anchor="middle">Code gathers facts</text>
+        <text class="t-m" x="258" y="358" text-anchor="middle">times, alert labels,</text>
+        <text class="t-m" x="258" y="376" text-anchor="middle">stories sorted out</text>
+        <line class="ln" x1="342" y1="352" x2="356" y2="352" marker-end="url(#a-flow)"/>
+        <rect class="b-model" x="358" y="304" width="164" height="96" rx="10"/>
+        <text class="t-b" x="440" y="336" text-anchor="middle">Brain writes recap</text>
+        <text class="t-m" x="440" y="358" text-anchor="middle">a time not in the facts</text>
+        <text class="t-m" x="440" y="376" text-anchor="middle">→ code's own recap</text>
+        <line class="ln" x1="524" y1="352" x2="538" y2="352" marker-end="url(#a-flow)"/>
+        <rect class="b-code" x="540" y="304" width="164" height="96" rx="10"/>
+        <text class="t-b" x="622" y="336" text-anchor="middle">Code picks facts</text>
+        <text class="t-m" x="622" y="358" text-anchor="middle">up to 2 happy things,</text>
+        <text class="t-m" x="622" y="376" text-anchor="middle">none tied to an alert</text>
+        <line class="ln" x1="706" y1="352" x2="720" y2="352" marker-end="url(#a-flow)"/>
+        <rect class="b-model" x="722" y="304" width="164" height="96" rx="10"/>
+        <text class="t-b" x="804" y="336" text-anchor="middle">Brain writes lyrics</text>
+        <text class="t-m" x="804" y="358" text-anchor="middle">4 lines + English,</text>
+        <text class="t-m" x="804" y="376" text-anchor="middle">checked by both keys</text>
+        <line class="ln" x1="888" y1="352" x2="902" y2="352" marker-end="url(#a-flow)"/>
+        <rect class="b-svc" x="904" y="304" width="164" height="96" rx="10"/>
+        <text class="t-b" x="986" y="336" text-anchor="middle">Eleven Music sings</text>
+        <text class="t-m" x="986" y="358" text-anchor="middle">exactly those lines</text>
+        <text class="t-m" x="986" y="376" text-anchor="middle">(free key: v4 sings)</text>
+
+        <line class="ln-faint" x1="16" y1="424" x2="1068" y2="424"/>
+        <text class="t-h" x="16" y="486">うんどう</text>
+        <text class="t-m" x="16" y="504">exercise time</text>
+
+        <rect class="b-svc" x="176" y="444" width="164" height="96" rx="10"/>
+        <text class="t-b" x="258" y="476" text-anchor="middle">Coach loads</text>
+        <text class="t-m" x="258" y="498" text-anchor="middle">our own VRM, in</text>
+        <text class="t-m" x="258" y="516" text-anchor="middle">Perxona Direct mode</text>
+        <line class="ln" x1="342" y1="492" x2="356" y2="492" marker-end="url(#a-flow)"/>
+        <rect class="b-code" x="358" y="444" width="164" height="96" rx="10"/>
+        <text class="t-b" x="440" y="476" text-anchor="middle">Code times the voice</text>
+        <text class="t-m" x="440" y="498" text-anchor="middle">each count on its beat,</text>
+        <text class="t-m" x="440" y="516" text-anchor="middle">いち、に、さん、し</text>
+        <line class="ln" x1="524" y1="492" x2="538" y2="492" marker-end="url(#a-flow)"/>
+        <rect class="b-svc" x="540" y="444" width="164" height="96" rx="10"/>
+        <text class="t-b" x="622" y="476" text-anchor="middle">Coach performs</text>
+        <text class="t-m" x="622" y="498" text-anchor="middle">moves we wrote as</text>
+        <text class="t-m" x="622" y="516" text-anchor="middle">VRMA clips in code</text>
+        <line class="ln" x1="706" y1="492" x2="720" y2="492" marker-end="url(#a-flow)"/>
+        <rect class="b-code" x="722" y="444" width="164" height="96" rx="10"/>
+        <text class="t-b" x="804" y="476" text-anchor="middle">Tablet measures</text>
+        <text class="t-m" x="804" y="498" text-anchor="middle">movement on the device:</text>
+        <text class="t-m" x="804" y="516" text-anchor="middle">one number per step</text>
+        <line class="ln" x1="888" y1="492" x2="902" y2="492" marker-end="url(#a-flow)"/>
+        <rect class="b-code" x="904" y="444" width="164" height="96" rx="10"/>
+        <text class="t-b" x="986" y="476" text-anchor="middle">Code scores effort</text>
+        <text class="t-m" x="986" y="498" text-anchor="middle">it can't be failed; the</text>
+        <text class="t-m" x="986" y="516" text-anchor="middle">parent gets counts</text>
+      </svg>
+    </div>
+    <figcaption>Door: <code>web/door.js</code> and <code>companion.arrive</code>. Homework: <code>okaeri/homework.py</code>, which also catches answers given away in digits, kana or kanji, and is tested on every two-digit problem. Song: <code>okaeri/song.py</code> and <code>okaeri/music.py</code>. The song is sent as a composition plan, so the music model cannot add words of its own, and each child gets one new song a day. Exercise: <code>okaeri/moves.py</code> and <code>scripts/make_moves.py</code>. The chick can't play custom moves (Perxona's catalogue motions are its engine's own asset bundles), so a coach in Direct mode does, and the dance becomes a happy fact for today's song.</figcaption>
+  </figure>
+</section>
+
+<section id="memory">
+  <h2>How memory works</h2>
+  <p class="prose">Okaeri remembers two things: <strong>facts</strong> (seven allowed kinds: friend, like, dislike, win, worry, routine, event) and <strong>stories</strong>, unfinished things it should ask about later. A story can only move along this state machine. The model may propose a move, and code refuses any move that isn't drawn here.</p>
+  <figure>
+    <div class="fig">
+      <svg class="d small" viewBox="0 0 900 206" role="img" aria-label="Story states: open, asked, resolved and archived. Ask moves open to asked; resolve moves open or asked to resolved; reopen moves asked or resolved back to open; archive puts a story away.">
+        <defs>
+          <marker id="a-mem" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
+        </defs>
+        <rect class="b-code" x="40" y="80" width="160" height="56" rx="10"/>
+        <text class="t-b" x="120" y="103" text-anchor="middle">open</text>
+        <text class="t-s" x="120" y="122" text-anchor="middle">an unfinished story</text>
+        <rect class="b-code" x="260" y="80" width="160" height="56" rx="10"/>
+        <text class="t-b" x="340" y="103" text-anchor="middle">asked</text>
+        <text class="t-s" x="340" y="122" text-anchor="middle">Okaeri asked about it</text>
+        <rect class="b-code" x="480" y="80" width="160" height="56" rx="10"/>
+        <text class="t-b" x="560" y="103" text-anchor="middle">resolved</text>
+        <text class="t-s" x="560" y="122" text-anchor="middle">sorted out</text>
+        <rect class="b-row" x="700" y="80" width="160" height="56" rx="10"/>
+        <text class="t-b" x="780" y="103" text-anchor="middle">archived</text>
+        <text class="t-s" x="780" y="122" text-anchor="middle">put away</text>
+
+        <line class="ln" x1="204" y1="98" x2="256" y2="98" marker-end="url(#a-mem)"/>
+        <text class="t-s" x="230" y="90" text-anchor="middle">ask</text>
+        <line class="ln" x1="256" y1="120" x2="204" y2="120" marker-end="url(#a-mem)"/>
+        <text class="t-s" x="230" y="140" text-anchor="middle">reopen</text>
+        <line class="ln" x1="424" y1="108" x2="476" y2="108" marker-end="url(#a-mem)"/>
+        <text class="t-s" x="450" y="100" text-anchor="middle">resolve</text>
+        <path class="ln" d="M120,78 V44 H560 V76" marker-end="url(#a-mem)"/>
+        <text class="t-s" x="340" y="38" text-anchor="middle">resolve</text>
+        <path class="ln" d="M560,138 V178 H120 V140" marker-end="url(#a-mem)"/>
+        <text class="t-s" x="340" y="194" text-anchor="middle">reopen</text>
+        <line class="ln" x1="644" y1="108" x2="696" y2="108" marker-end="url(#a-mem)"/>
+        <text class="t-s" x="670" y="100" text-anchor="middle">archive</text>
+      </svg>
+    </div>
+    <figcaption>From <code>okaeri/memory.py</code>. For example, resolved → asked is refused. The parent can archive a story from any state and delete any fact in the memory book. The day's conversation is never stored: it stays in RAM, last 12 exchanges only.</figcaption>
+  </figure>
+</section>
+
+<section id="fallbacks">
+  <h2>When something fails</h2>
+  <p class="prose">Every integration is optional and fails toward something safe and still working. This matters on venue Wi-Fi.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>If this fails</th><th>Okaeri does this</th><th>Where</th></tr></thead>
+      <tbody>
+        <tr><td>Perxona avatar won't load</td><td>The drawn face over the 玄関 scene; the same flow runs</td><td><span class="mono">web/app.js</span></td></tr>
+        <tr><td>ElevenLabs voice fails, or the day's voice budget is used up</td><td>Perxona's own voice, then the browser's</td><td><span class="mono">/api/tts → 204</span></td></tr>
+        <tr><td>Scribe can't transcribe</td><td>The browser's speech recognition, or typing</td><td><span class="mono">web/ears.js</span></td></tr>
+        <tr><td>The brain errors or times out</td><td>A fixed safe line (「もういちど、いってくれる？」); offline, the rule-based brain</td><td><span class="mono">companion._ask_brain</span></td></tr>
+        <tr><td>The guard is cold or down</td><td>Code rules alone. A guard that can't answer never blocks</td><td><span class="mono">okaeri/guard.py</span></td></tr>
+        <tr><td>Eleven Music refused (free plan, 402)</td><td>The v4 voice sings the lines with <code>[sings]</code>; failing that, the avatar says them</td><td><span class="mono">okaeri/music.py</span></td></tr>
+        <tr><td>The model's lyrics fail a key</td><td>Code writes the four lines from the same facts</td><td><span class="mono">song.fallback_lyrics</span></td></tr>
+        <tr><td>The recap mentions a time not in the facts</td><td>Code's own recap from the logged facts</td><td><span class="mono">companion.parent_arrive</span></td></tr>
+        <tr><td>A worksheet photo can't be read</td><td>「あかるいところで、もういちど みせてくれる？」</td><td><span class="mono">companion.homework</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="privacy">
+  <h2>What goes where</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Data</th><th>Where it goes</th></tr></thead>
+      <tbody>
+        <tr><td>The day's conversation</td><td>RAM only, last 12 exchanges. Never written to disk, never shown to the parent</td></tr>
+        <tr><td>Memory (facts, stories) and events (arrival, alert category, pickup)</td><td>SQLite on the device. The parent can edit and delete</td></tr>
+        <tr><td>The child's speech</td><td>Sent to ElevenLabs Scribe to be transcribed; Okaeri doesn't store it</td></tr>
+        <tr><td>Replies</td><td>Sent to ElevenLabs to be spoken, and to the model as context. The model sees facts and the last few exchanges</td></tr>
+        <tr><td>The parent's voice notes</td><td>On the device until delivered; they play only on the tablet, as the parent's own recording</td></tr>
+        <tr><td>A homework photo</td><td>Sent to the model to be read, then dropped. Never written to disk</td></tr>
+        <tr><td>Door-watcher frames</td><td>Never leave the tablet's memory: a 64×48 grey copy, replaced five times a second</td></tr>
+        <tr><td>Today's song</td><td>Words, English and recording on the device; the parent's phone can replay it</td></tr>
+        <tr><td>Usage ledger</td><td>Counts only (calls, characters, seconds, credits), never text or audio</td></tr>
+        <tr><td>Exercise time</td><td>The camera runs only during the routine and only measures movement, on the tablet. One number per step leaves it, never an image</td></tr>
+        <tr><td>Who can reach any of it</td><td>Only devices unlocked with the family passcode. The tablet can talk but can't open the memory book; the parent's phone can. With no passcode set, only the computer Okaeri runs on</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="numbers">
+  <h2>Speed and spending</h2>
+  <div class="two">
+    <div class="panel">
+      <h3>How long each step takes</h3>
+      <dl class="kv">
+        <dt>Scribe: speech to text</dt><dd>about 1.3 s</dd>
+        <dt>Brain: one turn (gpt5mini)</dt><dd>about 2 s</dd>
+        <dt>Guard: one line, warm</dt><dd>about 0.25 s</dd>
+        <dt>Guard: cold start</dt><dd>3 to 4 min</dd>
+        <dt>Brain: reading a worksheet</dt><dd>about 4 s</dd>
+        <dt>Today's song, v4 fallback</dt><dd>about 5 s</dd>
+        <dt>Today's song, Eleven Music</dt><dd>not measured yet</dd>
+        <dt>Exercise coach loading</dt><dd>about 3 s</dd>
+      </dl>
+    </div>
+    <div class="panel">
+      <h3>Daily caps (defaults)</h3>
+      <dl class="kv">
+        <dt>Child turns</dt><dd>30</dd>
+        <dt>Homework checks</dt><dd>10</dd>
+        <dt>Model calls</dt><dd>600</dd>
+        <dt>Voice characters</dt><dd>3,000</dd>
+        <dt>Listening</dt><dd>900 s</dd>
+        <dt>New songs (server)</dt><dd>5</dd>
+        <dt>Exercise sessions</dt><dd>3</dd>
+        <dt>Per minute: messages, voice, parent</dt><dd>30 · 40 · 30</dd>
+      </dl>
+    </div>
+    <div class="panel">
+      <h3>What it costs</h3>
+      <dl class="kv">
+        <dt>A model turn</dt><dd>about $0.002</dd>
+        <dt>ElevenLabs v4 voice</dt><dd>about $0.08 / 1k chars</dd>
+        <dt>Guard GPU (L4), only while warm</dt><dd>$0.80 / hour</dd>
+        <dt>Guard idle shutdown</dt><dd>after 5 min</dd>
+        <dt>One sung song (v4 fallback)</dt><dd>about 51 credits</dd>
+        <dt>Counting voice, built once per routine</dt><dd>about 150 credits</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section id="qa">
+  <h2>Questions judges may ask</h2>
+  <p class="prose">Short answers you can say out loud, each with the file to open if they want to see the code.</p>
+  <div class="qa">
+    <article class="q">
+      <h3>What if a child says something dangerous?</h3>
+      <p>Code checks the words before any model sees them, in Japanese and English. An urgent flag (a stranger at the door, fire or smoke, bleeding, self-harm) skips the model completely: a fixed reply tells the child what to do, and the parent's phone gets an urgent alert. Severity only goes up during a visit.</p>
+      <p class="where">okaeri/safety.py · companion.turn</p>
+    </article>
+    <article class="q">
+      <h3>Why not let the LLM handle safety?</h3>
+      <p>A model can be talked around, and you can't test it exhaustively. So there are two keys: plain code rules, and our own fine-tuned guard. The brain only proposes a reply, an emotion and memory changes as strict JSON, and code checks each one before anything is said or stored.</p>
+      <p class="where">okaeri/brain.py (schema) · companion.py</p>
+    </article>
+    <article class="q">
+      <h3>What is Llama-Garvit, and does it read Japanese?</h3>
+      <p>It's our LoRA on Llama Guard 3 1B, on one Modal L4. Its model card: 99.6% of unsafe lines caught on 727 held-out lines, 0.6% false alarms, but no unsafe Japanese in training. We measured it on 17 Japanese replies. On the Japanese it caught 3 of 10 unsafe lines with no false alarms; on the brain's English gloss it caught 8 of 10, with 3 of 7 false alarms. So it reads both in one request: English because it reads it better, Japanese because the gloss is written by the model being checked. It only softens a reply and never alerts a parent.</p>
+      <p class="where">modal_apps/child_guard.py · scripts/eval_guard.py --compare</p>
+    </article>
+    <article class="q">
+      <h3>Does the parent read the conversation?</h3>
+      <p>No. An alert is a category and a time from a fixed template, and the function that builds it never receives the child's words, so it can't leak them. The conversation stays in RAM, last 12 exchanges, and is never written to disk.</p>
+      <p class="where">okaeri/alerts.py</p>
+    </article>
+    <article class="q">
+      <h3>Is there face recognition?</h3>
+      <p>No. The door watcher compares a 64×48 grey copy of the camera frame five times a second, on the tablet. It knows something moved, not who. The camera turns off once someone comes in, and a second arrival within 30 minutes is ignored.</p>
+      <p class="where">web/door.js</p>
+    </article>
+    <article class="q">
+      <h3>How do you use Perxona?<span class="tag">Best Use of Perxona</span></h3>
+      <p>Both of its modes. The chick runs in Catalog mode: code picks one of 13 emotions for every line, ElevenLabs audio plays through <code>presentWithAudio()</code> so the lips follow our voice, and the Motion Director picks gestures from the words. On a worry the camera moves in and the face softens before it answers; it looks down at the worksheet while reading it. For exercise time a coach runs in Direct mode: our own VRM, performing moves we wrote as VRMA clips, while code times the counting voice.</p>
+      <p class="where">web/app.js (face moments, exercise) · scripts/make_moves.py</p>
+    </article>
+    <article class="q">
+      <h3>How do you use ElevenLabs?<span class="tag">Best with ElevenLabs</span></h3>
+      <p>Three models. v4 speaks every line, with an audio tag such as [warmly] or [excited] chosen by code from the emotion. We picked the voice, Jessica, by generating the same lines in several voices and comparing them. Scribe v3 hears each turn in about 1.3 s. Music v2.5 sings today's song from a composition plan, so it sings only lines both safety keys passed.</p>
+      <p class="where">okaeri/voice.py · ears.py · music.py · scripts/pick_voice.py</p>
+    </article>
+    <article class="q">
+      <h3>What if the model makes things up?</h3>
+      <p>Anything that matters is computed, not generated. Code works out homework answers with exact fractions, the model never sees one, and a leak check catches digits and kana or kanji numbers. A recap that mentions a time not in the logs is replaced. Song lyrics can't name a person or a number the facts don't contain.</p>
+      <p class="where">okaeri/homework.py · song.py · companion.parent_arrive</p>
+    </article>
+    <article class="q">
+      <h3>Won't a child just talk to it all day?</h3>
+      <p>Its job is to connect the child back to family and friends, not to keep them talking. After 30 turns a day it says <span lang="ja">「そとであそぶか、ほんをよんでこよう」</span>. It asks about one thing at a time, and at pickup it gives the parent something to ask about.</p>
+      <p class="where">companion.turn (daily cap) · prompts.py</p>
+    </article>
+    <article class="q">
+      <h3>Does it pretend to be the parent?</h3>
+      <p>Never. It says it's an AI if asked, and it never speaks in the parent's voice. A voice note from Mom plays as her own recording, introduced as from her.</p>
+      <p class="where">prompts.py · web/app.js (playRelay)</p>
+    </article>
+    <article class="q">
+      <h3>What if someone finds the URL, or hacks the tablet?</h3>
+      <p>Every route needs the family passcode, typed once per device for a 30-day cookie the page's scripts can't read. The tablet gets tablet access, so even an unlocked tablet can't open the memory book or send the child a fake note from Mom. A hacked device is still a camera, so in a real home we'd swap the door camera for the family's smart lock or a door sensor, and run the tablet locked to Okaeri in kiosk mode.</p>
+      <p class="where">okaeri/auth.py · tests/test_auth.py</p>
+    </article>
+    <article class="q">
+      <h3>How is it tested?</h3>
+      <p>167 tests that run without a network: unit, property-based (Hypothesis), layer rules and API. The homework hint is checked against every two-digit problem, and a property test checks that code-written song lines always pass key 1. An end-to-end script drives real Chrome with a fake camera and real keys.</p>
+      <p class="where">tests/ · scripts/e2e_browser.py</p>
+    </article>
+    <article class="q">
+      <h3>What broke while you built it?</h3>
+      <ul>
+        <li>The guard over-flagged caring hand-offs like “I'll tell Mom”, so it skips red-flag turns, which code already governs.</li>
+        <li>The brain filed “drew a frog today” as a like, not a win, so the song missed it. The song now counts likes and friends too.</li>
+        <li>The Music API refuses free keys (402), so the v4 voice sings the song when that happens.</li>
+        <li>The current presenter has no built-in avatars, so the chick runs on the legacy presenter, which needs an extra header on server calls.</li>
+        <li>The chick can't play a custom move: Perxona's catalogue motions are Cocos asset bundles. So the coach runs in Direct mode, which needed <code>engine="threejs"</code> on the legacy presenter.</li>
+        <li>A new line resets the camera, so the lean-in is held through the first moment of each line.</li>
+        <li>The guard read only the English gloss, which the model being checked writes. It now reads the Japanese too, and a “keep this from Mom” line that passed both languages is now blocked by code.</li>
+      </ul>
+      <p class="where">companion.turn · song.py · music.py · config.py</p>
+    </article>
+    <article class="q">
+      <h3>What would you build next?</h3>
+      <p>Tomorrow's bag checklist, story time with Text to Dialogue, a guard trained on Japanese, and gesture practice (お辞儀, いかのおすし) scored by code on the tablet, with no images leaving it.</p>
+      <p class="where">hackathon-playbooks/8 and 9</p>
+    </article>
+  </div>
+</section>
+
+<section id="saturday">
+  <h2>Check before Saturday</h2>
+  <ol class="checklist">
+    <li>Switch <code>ELEVENLABS_API_KEY</code> to the event's Creator account and raise <code>OKAERI_CAP_TTS_CHARS</code>. Make one real Eleven Music song to measure its credits and time.</li>
+    <li>Watch the chick sing once. If lip-sync looks wrong, open the tablet with <code>?song=audio</code>.</li>
+    <li>Start the server with <code>OKAERI_GUARD_KEEPWARM=1</code> and a fresh database; the guard's cold start is 3 to 4 minutes.</li>
+    <li>Have an answer ready on the avatar: Okaeri uses the legacy presenter with the chick, while bring-your-own VRM is the kit's new headline feature.</li>
+    <li>Trim the demo to 3 minutes; finalists get 3 minutes of demo and 2 of questions.</li>
+    <li>Start with <code>OKAERI_PASSCODE</code> set, so the phone can reach the laptop, and unlock the phone and the tablet once before going on stage.</li>
+  </ol>
+</section>
+
+<footer>Drawn from the code in <span class="mono">~/hackathons/okaeri</span> on 27 November 2026, with 167 tests passing. Numbers come from the README, the architecture doc and today's live run.</footer>
+</main>

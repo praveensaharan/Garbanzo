@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Okaeri</title>
+  <meta name="description" content="Okaeri greets your child at the door after school, listens to their day and keeps you posted with alerts, never transcripts.">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="tablet">
+  <!-- Icons: Lucide (ISC licence), one set for the whole app. -->
+  <svg aria-hidden="true" hidden>
+    <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+    <symbol id="i-backpack" viewBox="0 0 24 24"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M8 10h8"/><path d="M8 18h8"/><path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-door" viewBox="0 0 24 24"><path d="M11 20H2"/><path d="M11 4.562v16.157a1 1 0 0 0 1.242.97L19 20V5.562a2 2 0 0 0-1.515-1.94l-4-1A2 2 0 0 0 11 4.561z"/><path d="M11 4H8a2 2 0 0 0-2 2v14"/><path d="M14 12h.01"/><path d="M22 20h-3"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+    <symbol id="i-move" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><path d="m9 20 3-6 3 6"/><path d="m6 8 6 2 6-2"/><path d="M12 10v4"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  </svg>
+
+  <header class="bar">
+    <span class="brand">おかえり <small>Okaeri</small></span>
+    <span id="status" class="pill" role="status">loading…</span>
+  </header>
+
+  <main class="stage">
+    <div id="avatar-wrap">
+      <sv-presenter id="presenter"></sv-presenter>
+      <!-- The drawn face: asleep until Start, then the stand-in when Perxona isn't configured. -->
+      <div id="face" class="face" data-emotion="sleep" aria-hidden="true">
+        <div class="eyes"><span></span><span></span></div>
+        <div class="mouth"></div>
+      </div>
+      <div id="banner" class="banner" role="status" hidden></div>
+      <div id="lyrics" class="lyrics" role="status" aria-label="Today's song" hidden></div>
+      <!-- うんどう: the coach (our own VRM in Perxona's Direct mode) and the step card -->
+      <div id="coach-wrap" class="coach" hidden></div>
+      <div id="move" class="move" role="status" aria-live="polite" hidden><b></b><span class="count"></span><small></small></div>
+      <button id="start" class="big" type="button"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Start</button>
+    </div>
+
+    <section class="controls">
+      <div class="row" id="live" hidden>
+        <select id="child" aria-label="Child"></select>
+        <button id="door" class="big" type="button" aria-pressed="false" title="Okaeri greets whoever comes in first; the camera stays on the tablet"><svg class="i" aria-hidden="true"><use href="#i-door"/></svg><span>Watch the door</span></button>
+        <button id="home" class="big" type="button"><svg class="i" aria-hidden="true"><use href="#i-backpack"/></svg>ただいま (I’m home)</button>
+        <button id="mic" class="big" type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg>Talk</button>
+        <button id="hw" class="big" type="button" aria-expanded="false" aria-controls="hw-panel"><svg class="i" aria-hidden="true"><use href="#i-pencil"/></svg>しゅくだい (Homework)</button>
+        <button id="move-btn" class="big" type="button" title="The coach shows each move; the camera only measures movement, on the tablet"><svg class="i" aria-hidden="true"><use href="#i-move"/></svg>うんどう (Exercise)</button>
+        <select id="lang" aria-label="Language">
+          <option value="ja-JP">日本語</option>
+          <option value="en-US">English</option>
+        </select>
+      </div>
+      <form id="say" class="row" hidden>
+        <input id="text" autocomplete="off" aria-label="What the child says" placeholder="type what the child says…">
+        <button>Send</button>
+      </form>
+      <div class="row demo" id="demo" hidden>
+        <button id="parent-home" type="button" title="Demo time jump: the parent arrives"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>Parent arrives</button>
+        <label><input type="checkbox" id="soft-tired"> tired voice</label>
+        <label><input type="checkbox" id="soft-frown"> frown</label>
+        <label id="door-meter" hidden>door <meter id="door-level" min="0" max="0.2" low="0.07" high="0.07" value="0"></meter></label>
+      </div>
+    </section>
+
+    <section id="hw-panel" class="hw" hidden aria-label="Homework check">
+      <div class="hw-view">
+        <video id="hw-video" playsinline muted hidden></video>
+        <img id="hw-photo" alt="The worksheet photo being checked" hidden>
+        <p id="hw-hint" class="hw-hint">Hold the worksheet up to the camera, then press とる.</p>
+      </div>
+      <div class="row">
+        <button id="hw-snap" class="big" type="button"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg>とる (Take photo)</button>
+        <button id="hw-choose" type="button">Choose a photo</button>
+        <input id="hw-file" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden>
+        <button id="hw-sample" type="button" title="Demo: Hana's practice sheet">Use the sample sheet</button>
+        <button id="hw-close" type="button">Close</button>
+      </div>
+      <ol id="hw-marks" class="marks" aria-live="polite"></ol>
+    </section>
+
+    <details class="log-wrap">
+      <summary>Conversation (debug; never sent to parents)</summary>
+      <ol id="log"></ol>
+    </details>
+  </main>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

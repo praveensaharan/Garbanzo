@@ -1,0 +1,21 @@
+<section id="moments" data-transition="fade">
+<h2 class="title in" style="--i:0;">Three moments, three real screens</h2>
+<div class="row" style="gap:48px; align-items:stretch;">
+<div class="col grow in" style="--i:1;">
+<img class="shot" style="width:522px; height:400px; object-fit:contain;" src="/_blob/6e4568d9c907ea858d48040ce4615eea" alt="The tablet: the chick in the entrance hall, with the greeting in the conversation log">
+<h3 class="sub" style="font-size:32px;">Coming home</h3>
+<p class="body" style="font-size:24px;">Greets Hana by name, passes on Mom's note, asks about the quarrel with Kenta.</p>
+</div>
+<div class="col grow in" style="--i:2;">
+<img class="shot" style="width:522px; height:400px; object-fit:contain;" src="/_blob/2f99acfae20b66e667cc78392ed37bc7" alt="The parent phone: a check-in card at 15:40 saying Hana mentioned being hurt or pushed">
+<h3 class="sub" style="font-size:32px;">Something is wrong</h3>
+<p class="body" style="font-size:24px;">Mom's phone shows the kind of thing and the time, with a call button. Never what Hana said.</p>
+</div>
+<div class="col grow in" style="--i:3;">
+<img class="shot" style="width:522px; height:400px; object-fit:contain;" src="/_blob/7c5ac1f7036c82d9ddc16eb960420a53" alt="The parent phone: a pickup summary with the arrival time and what to ask about">
+<h3 class="sub" style="font-size:32px;">Pickup</h3>
+<p class="body" style="font-size:24px;">A short summary written from logged facts. A time that isn't in the log gets it replaced.</p>
+</div>
+</div>
+<aside>If the live demo fails, these are the same three moments captured from the running app. Left: the tablet greeting. It used the parent's relay note and the open thread from memory. Middle: the alert card on the parent's phone. It's built by a function that never receives the child's words, so it can't leak them. Right: the pickup summary. The model writes it, but code checks every time it mentions against the day's log, and if one doesn't match, a code-written summary is used instead.</aside>
+</section>

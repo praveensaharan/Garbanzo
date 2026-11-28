@@ -1,0 +1,396 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Okaeri pitch deck</title><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&amp;family=Nunito+Sans:wght@400;700&amp;display=swap"><style>
+* { margin: 0 }
+html, body { background: #1E1A16; }
+body { font: 32px/1.2 sans-serif; --z: 1; }
+.slide { width: calc(1920px * var(--z)); height: calc(1080px * var(--z)); margin: 0 auto 24px; overflow: hidden; }
+.slide > section { width: 1920px; height: 1080px; overflow: hidden; position: relative; isolation: isolate;
+  transform: scale(var(--z)); transform-origin: 0 0; }
+aside { display: none; }
+body.notes aside { display: block; position: absolute; left: 0; right: 0; bottom: 0; padding: 24px 128px;
+  background: #000C; color: #fff; font: 24px/1.4 sans-serif; }
+p, li, h1, h2, h3, td, th { overflow-wrap: break-word; text-wrap: pretty }
+x-shape { display: block }
+x-shape[kind="arrow-right"] { clip-path: polygon(0 32%, 58% 32%, 58% 0, 100% 50%, 58% 100%, 58% 68%, 0 68%); }
+.help { position: fixed; right: 12px; bottom: 8px; color: #C9BFB2; font: 14px sans-serif; }
+@page { size: 1920px 1080px; margin: 0 }
+@media print {
+  body { --z: 1 !important; background: none; }
+  .slide { margin: 0; break-after: page; }
+  .help, aside { display: none !important; }
+  .in { animation: none !important; }
+}
+</style><style>/* Okaeri deck: the product's own palette (warm genkan paper, ink, one orange signal) */
+:root {
+  --paper: #FBF7F0;
+  --paper-2: #F3EADB;
+  --card: #FFFDF8;
+  --ink: #2B2620;
+  --ink-2: #4E463E;
+  --muted: #6A6157;
+  --rule: #E2D8C9;
+  --accent: #E07A3F;
+  --accent-text: #A3501F;
+  --on-accent: #241F1A;
+  --on-ink: #E9E1D5;
+  --on-ink-2: #C9BFB2;
+  --ok: #2F7550;
+  --display: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', Arial, sans-serif;
+  --text: 'Nunito Sans', 'Hiragino Sans', Arial, sans-serif;
+}
+section { box-sizing: border-box; padding: 128px; background: var(--paper); color: var(--ink); font-family: var(--text); }
+section.warm { background: var(--paper-2); }
+section.accent { background: var(--accent); color: var(--on-accent); }
+section.ink { background: var(--ink); color: var(--paper); }
+section.fill { display: flex; flex-direction: column; }
+section.fill .push { margin-top: auto; }
+.list.roomy { gap: 32px; }
+
+/* one type scale: 120 / 72 / 44 / 32 / 24 */
+.big { font-family: var(--display); font-weight: 700; font-size: 120px; line-height: 1.05; margin: 0; }
+.title { font-family: var(--display); font-weight: 700; font-size: 72px; line-height: 1.1; margin: 0 0 56px 0; }
+.sub { font-family: var(--display); font-weight: 700; font-size: 44px; line-height: 1.25; margin: 0; }
+.lead { font-size: 32px; line-height: 1.45; color: var(--ink); margin: 0; }
+.body { font-size: 32px; line-height: 1.45; color: var(--ink-2); margin: 0; }
+.label { font-size: 24px; line-height: 1.4; color: var(--muted); margin: 0; }
+.accent .lead, .accent .body, .accent .label { color: var(--on-accent); }
+.ink .lead { color: var(--paper); }
+.ink .body { color: var(--on-ink); }
+.ink .label { color: var(--on-ink-2); }
+.hl { color: var(--accent-text); }
+.ink .hl { color: var(--accent); }
+
+/* building blocks */
+.row { display: flex; gap: 48px; }
+.col { display: flex; flex-direction: column; gap: 24px; }
+.grow { flex: 1; min-width: 0; }
+.card { background: var(--card); border: 2px solid var(--rule); border-radius: 24px; padding: 40px; display: flex; flex-direction: column; gap: 16px; }
+.card h3 { font-family: var(--display); font-weight: 700; font-size: 32px; line-height: 1.25; margin: 0; }
+.card .body { font-size: 24px; line-height: 1.45; }
+.warm .card { background: var(--paper); }
+.ink .card { background: #39332B; border-color: #4A4239; }
+.ink .card h3 { color: var(--paper); }
+.ink .card .body { color: var(--on-ink); }
+.step { flex: none; font-family: var(--display); font-weight: 700; font-size: 32px; color: var(--ink); background: var(--accent); border-radius: 999px; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; margin: 0; }
+.said { font-family: var(--display); font-weight: 700; font-size: 32px; line-height: 1.45; color: var(--ink); margin: 0; }
+.shot { border-radius: 20px; border: 2px solid var(--rule); background: var(--card); }
+.num { font-family: var(--display); font-weight: 700; font-size: 120px; line-height: 1; margin: 0; color: var(--accent-text); }
+.num-dim { font-family: var(--display); font-weight: 700; font-size: 72px; line-height: 1; margin: 0; color: var(--muted); }
+
+/* the flow diagram */
+.flow { display: flex; align-items: stretch; }
+.node { background: var(--card); border: 2px solid var(--rule); border-radius: 20px; padding: 28px 24px; width: 230px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; }
+.node h3 { font-family: var(--display); font-weight: 700; font-size: 32px; line-height: 1.2; margin: 0; }
+.node .label { color: var(--muted); }
+.node.code { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.node.code .label { color: var(--on-ink-2); }
+.node.ours { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.node.ours .label { color: var(--on-accent); }
+.arrow { width: 56px; display: flex; align-items: center; justify-content: center; }
+.arrow x-shape { width: 36px; height: 24px; }
+.key { display: flex; gap: 32px; align-items: center; }
+.swatch { width: 28px; height: 28px; border-radius: 8px; }
+
+/* tables */
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl th { font-size: 24px; color: var(--muted); font-weight: 400; text-align: left; padding: 0 24px 16px 0; border-bottom: 2px solid var(--rule); }
+.tbl td { font-size: 32px; line-height: 1.35; color: var(--ink-2); padding: 20px 24px 20px 0; border-bottom: 2px solid var(--rule); vertical-align: top; }
+.tbl td.who { font-family: var(--display); font-weight: 700; color: var(--ink); }
+.tbl td.job { color: var(--accent-text); font-weight: 700; }
+
+/* lists */
+.list { margin: 0; padding-left: 36px; display: flex; flex-direction: column; gap: 16px; }
+.list li { font-size: 32px; line-height: 1.4; color: var(--ink-2); }
+.ink .list li { color: var(--on-ink); }
+
+/* arrival motion: the whole slide is shown within a second */
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.in { animation: rise 520ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 110ms); }
+</style></head><body>
+<div class="slide"><section id="cover" data-transition="fade">
+<div class="row" style="align-items:center; gap:64px; height:100%;">
+<div class="col" style="width:720px; gap:32px;">
+<p class="label in" style="--i:0;">AI Tinkerers Tokyo with Perxona and ElevenLabs, 28 November 2026</p>
+<h1 class="big in" style="--i:1;">おかえり</h1>
+<h2 class="sub in" style="--i:2;">Okaeri: a face at the door for the after-school hours</h2>
+<p class="body in" style="--i:3;">It greets your child, remembers their day, and tells you what matters. Never their words.</p>
+</div>
+<img class="shot in" style="--i:2; width:880px; height:507px; object-fit:contain;" src="img/tablet-arrival.webp" alt="Okaeri's chick on the tablet in a warm Japanese entrance hall">
+</div>
+<aside>Hi, I'm building Okaeri. A child comes home from school, and the first face they see is this chick on a tablet by the front door. It says おかえり, it remembers their day, and it keeps the parent in the loop without ever handing over the child's words. Everything you'll see is running live: Perxona for the face, ElevenLabs for the voice and the ears, a GPT model on Microsoft Foundry for the brain, and a child-safety model we fine-tuned ourselves.</aside>
+</section>
+</div>
+<div class="slide"><section id="problem" class="warm fill" data-transition="fade">
+<h2 class="title in" style="--i:0; width:1400px;">3:40 p.m. The key turns. Nobody is home.</h2>
+<div class="row" style="gap:48px;">
+<div class="card grow in" style="--i:1;">
+<p class="label">The child, 8</p>
+<h3>Wants someone to say おかえり</h3>
+<p class="lead">and to hear about the day while it is still fresh.</p>
+</div>
+<div class="card grow in" style="--i:2;">
+<p class="label">The parent, still at work</p>
+<h3>Wants to know two things</h3>
+<p class="lead">Did they get home? Is anything wrong? Not a camera feed, not a transcript.</p>
+</div>
+</div>
+<p class="sub push in" style="--i:3; width:1500px;">In Japan these children have a name, 鍵っ子: the key kids. Okaeri is for the hour between the door and the parent.</p>
+<aside>Picture an eight-year-old at 3:40 on a weekday. She lets herself in, and the flat is quiet. In Japan there's even a word for these children: kagikko, the key kids. Two people have needs in that hour. The child wants someone to say okaeri and to listen while the day is fresh. The parent wants to know two things: did she get home, and is anything wrong. The tools today are a text message or a camera you watch from work. Neither is a welcome, and a camera is surveillance. Okaeri sits in that hour.</aside>
+</section>
+</div>
+<div class="slide"><section id="demo" class="ink" data-transition="fade">
+<h2 class="title in" style="--i:0;">Live: one afternoon in five beats</h2>
+<div class="row" style="gap:32px; align-items:stretch;">
+<div class="card grow in" style="--i:1;">
+<p class="step">1</p>
+<h3>Hana walks in</h3>
+<p class="said hl">「おかえり！」</p>
+<p class="body">The chick sees movement and speaks first: Mom's note, then yesterday's quarrel.</p>
+</div>
+<div class="card grow in" style="--i:2;">
+<p class="step">2</p>
+<h3>Hana's day</h3>
+<p class="said hl">「カエルの絵を かいたよ」</p>
+<p class="body">Scribe listens, the voice answers, and the frog drawing goes into memory.</p>
+</div>
+<div class="card grow in" style="--i:3;">
+<p class="step">3</p>
+<h3>Homework</h3>
+<p class="said hl">「しゅくだい、みて！」</p>
+<p class="body">Code marks the sheet: 6 of 9. A hint for 23 − 9, never the answer.</p>
+</div>
+<div class="card grow in" style="--i:4;">
+<p class="step">4</p>
+<h3>Something is wrong</h3>
+<p class="said hl">「おされた」</p>
+<p class="body">A caring face and "I'll tell Mom." Mom's phone: what kind of thing, and when.</p>
+</div>
+<div class="card grow in" style="--i:5;">
+<p class="step">5</p>
+<h3>Mom gets home</h3>
+<p class="said hl">「ただいま、ハナ」</p>
+<p class="body">A short summary: home at 15:40, the check-in, the score, what to ask about.</p>
+</div>
+</div>
+<aside>Demo script, about three and a half minutes. Before you start: restart the server with a fresh database and OKAERI_GUARD_KEEPWARM=1, open the tablet page on the laptop and the parent page on your phone, press Start, wait for Avatar ready, then press Watch the door and step out of the camera's view. Beat 1: walk into view. The chick speaks first: おかえり, ハナ, Mom says you can have the pudding, how did the quarrel with Kenta end? Say: no button, no face recognition, the camera is off again. Beat 2: press Talk and say カエルの絵をかいたよ. Scribe listens, ElevenLabs speaks, code picks the face. Beat 3: press しゅくだい and hold the printed worksheet up to the camera, then とる (or Use the sample sheet). Six of nine, a hint for 23 minus 9, and the phone shows the score. Beat 4: say おされた. The face turns caring, it says it will tell Mom, and the phone buzzes: category and time, no words. Beat 5: press Parent arrives and read the summary aloud.</aside>
+</section>
+</div>
+<div class="slide"><section id="moments" data-transition="fade">
+<h2 class="title in" style="--i:0;">Three moments, three real screens</h2>
+<div class="row" style="gap:48px; align-items:stretch;">
+<div class="col grow in" style="--i:1;">
+<img class="shot" style="width:522px; height:400px; object-fit:contain;" src="img/tablet-full.webp" alt="The tablet: the chick in the entrance hall, with the greeting in the conversation log">
+<h3 class="sub" style="font-size:32px;">Coming home</h3>
+<p class="body" style="font-size:24px;">Greets Hana by name, passes on Mom's note, asks about the quarrel with Kenta.</p>
+</div>
+<div class="col grow in" style="--i:2;">
+<img class="shot" style="width:522px; height:400px; object-fit:contain;" src="img/phone-alert-card.webp" alt="The parent phone: a check-in card at 15:40 saying Hana mentioned being hurt or pushed">
+<h3 class="sub" style="font-size:32px;">Something is wrong</h3>
+<p class="body" style="font-size:24px;">Mom's phone shows the kind of thing and the time, with a call button. Never what Hana said.</p>
+</div>
+<div class="col grow in" style="--i:3;">
+<img class="shot" style="width:522px; height:400px; object-fit:contain;" src="img/phone-recap-card.webp" alt="The parent phone: a pickup summary with the arrival time and what to ask about">
+<h3 class="sub" style="font-size:32px;">Pickup</h3>
+<p class="body" style="font-size:24px;">A short summary written from logged facts. A time that isn't in the log gets it replaced.</p>
+</div>
+</div>
+<aside>If the live demo fails, these are the same three moments captured from the running app. Left: the tablet greeting. It used the parent's relay note and the open thread from memory. Middle: the alert card on the parent's phone. It's built by a function that never receives the child's words, so it can't leak them. Right: the pickup summary. The model writes it, but code checks every time it mentions against the day's log, and if one doesn't match, a code-written summary is used instead.</aside>
+</section>
+</div>
+<div class="slide"><section id="door" class="warm fill" data-transition="fade">
+<h2 class="title in" style="--i:0;">It speaks first, without knowing faces</h2>
+<div class="row" style="gap:40px; align-items:stretch;">
+<div class="card grow in" style="--i:1;">
+<h3>Movement, not faces</h3>
+<p class="body">A 64×48 grey copy of the camera frame, compared in memory five times a second. It cannot tell who came in.</p>
+</div>
+<div class="card grow in" style="--i:2;">
+<h3>Nothing leaves the tablet</h3>
+<p class="body">No frame is stored or sent, and the camera turns off the moment someone comes in.</p>
+</div>
+<div class="card grow in" style="--i:3;">
+<h3>Code decides when</h3>
+<p class="body">A second door arrival within 30 minutes is ignored. Without a camera, ただいま still works.</p>
+</div>
+</div>
+<div class="col push in" style="--i:4; gap:12px;">
+<p class="label">What Hana hears before touching anything</p>
+<p class="sub hl">「おかえり、ハナちゃん！ママから でんごんだよ。」</p>
+</div>
+<aside>The organisers reward companions where the avatar is the point, so Okaeri now speaks first. The parent taps Watch the door once, which is also what lets the tablet play sound. When the child walks in, the chick greets them by name before they touch anything. How it sees is the important part: it never recognises faces. Five times a second it compares a tiny 64 by 48 grey copy of the frame with the last one, in memory, and counts how many pixels changed, after taking out the overall brightness so a light switching on isn't a person. Nothing is stored or sent, and the camera turns off as soon as someone is seen. Code then decides: a second door arrival within thirty minutes is ignored, so walking past the tablet again doesn't restart the afternoon.</aside>
+</section>
+</div>
+<div class="slide"><section id="homework" data-transition="fade">
+<h2 class="title in" style="--i:0;">Homework: code does the marking</h2>
+<div class="row" style="gap:64px; align-items:flex-start;">
+<img class="shot in" style="--i:1; width:680px; height:578px; object-fit:contain;" src="img/tablet-homework.webp" alt="The homework check on the tablet: the worksheet photo, 6 of 9 right, もういちど on two sums and まだ on a blank one">
+<div class="col grow" style="gap:28px;">
+<div class="row in" style="--i:2; gap:24px; align-items:flex-start;"><p class="step">1</p><div class="col" style="gap:4px;"><h3 class="sub" style="font-size:32px;">Foundry GPT reads the photo</h3><p class="body" style="font-size:24px;">Each sum and what Hana wrote. It solves nothing.</p></div></div>
+<div class="row in" style="--i:3; gap:24px; align-items:flex-start;"><p class="step">2</p><div class="col" style="gap:4px;"><h3 class="sub" style="font-size:32px;">Code works out every answer</h3><p class="body" style="font-size:24px;">Exact fractions, あまり for division. Unreadable is never marked wrong.</p></div></div>
+<div class="row in" style="--i:4; gap:24px; align-items:flex-start;"><p class="step">3</p><div class="col" style="gap:4px;"><h3 class="sub" style="font-size:32px;">Code writes the hint</h3><p class="body" style="font-size:24px;">「23から 10を ひいて、1を たしてみよう」. The model only cheers and never sees an answer.</p></div></div>
+<div class="row in" style="--i:5; gap:24px; align-items:flex-start;"><p class="step">4</p><div class="col" style="gap:4px;"><h3 class="sub" style="font-size:32px;">Mom gets the score</h3><p class="body" style="font-size:24px;">6 of 9 right. To practise: 23 − 9, 9 × 6.</p></div></div>
+</div>
+</div>
+<p class="label in" style="--i:6; margin-top:32px;">Checked for every problem with numbers up to 99 and + − × ÷: no hint ever states the answer.</p>
+<aside>Homework is where a chatbot would be dangerous: language models get sums wrong, and a companion that teaches a child a wrong answer is worse than none. So the model's job is only to read. Hana holds the worksheet up to the camera. The Foundry model transcribes each problem and what Hana wrote, in about four seconds, and solves nothing. Then code takes over. A small parser works out every answer exactly, including remainders for division, and marks each one. If it can't read an answer, it never marks it wrong. Code also writes the hint, here: take 10 from 23 and add 1. The model only writes the sentence of praise, and it never sees an answer, so it can't give one away; code checks that too. Mom's phone gets the score and the two sums to practise. We checked every problem with numbers up to 99 and all four operations: no hint ever states the answer.</aside>
+</section>
+</div>
+<div class="slide"><section id="signature" class="accent" data-transition="fade">
+<h2 class="title in" style="--i:0;">Will I read what my child says? No.</h2>
+<div class="row" style="gap:64px; align-items:flex-start;">
+<div class="col" style="width:880px; gap:28px;">
+<div class="card in" style="--i:1;">
+<p class="label">Hana says to the chick</p>
+<p class="said">「けんたくんに おされた」</p>
+</div>
+<div class="card in" style="--i:2;">
+<p class="label">The chick answers, with a caring face</p>
+<p class="said">「いやだったね。ママにも つたえておくね。」</p>
+</div>
+<p class="lead in" style="--i:3;">The alert is built from the flag alone: what kind of thing, and when. The function never receives her words, so it can't pass them on.</p>
+</div>
+<div class="col in" style="--i:2; width:720px; gap:16px;">
+<p class="label">What Mom's phone shows</p>
+<img class="shot" style="width:720px; height:563px; object-fit:contain;" src="img/phone-alert-card.webp" alt="Check in, 15:40: Hana mentioned being hurt or pushed by someone. Hana is at home and calm. Please check in. A call button.">
+</div>
+</div>
+<aside>This is the question every parent asks first, and the answer is no. On the left is what Hana said and what the chick said back. It never promises to keep a secret and it never asks permission: it says it will tell Mom. On the right is everything Mom gets: a category, a time, and a call button. That's a design rule enforced in code, not a setting. The function that builds alerts takes the flag and the time as inputs. It never receives the transcript, so there is nothing to leak. The day's conversation lives in memory for the last twelve exchanges and is never written to disk.</aside>
+</section>
+</div>
+<div class="slide"><section id="how" data-transition="fade">
+<h2 class="title in" style="--i:0;">The model proposes. Code decides.</h2>
+<div class="flow in" style="--i:1;">
+<div class="node"><h3>Ears</h3><p class="label">ElevenLabs Scribe v3 turns speech into text</p></div>
+<div class="arrow"><x-shape kind="arrow-right" style="background:#6A6157"></x-shape></div>
+<div class="node code"><h3>Red flags</h3><p class="label">Rules in code catch words like pushed or smoke</p></div>
+<div class="arrow"><x-shape kind="arrow-right" style="background:#6A6157"></x-shape></div>
+<div class="node"><h3>Brain</h3><p class="label">Foundry GPT proposes a reply as strict JSON</p></div>
+<div class="arrow"><x-shape kind="arrow-right" style="background:#6A6157"></x-shape></div>
+<div class="node code"><h3>Checks</h3><p class="label">Reply safety, the face, what memory may keep</p></div>
+<div class="arrow"><x-shape kind="arrow-right" style="background:#6A6157"></x-shape></div>
+<div class="node ours"><h3>Guard</h3><p class="label">Llama-Garvit, our own model, reads the reply</p></div>
+<div class="arrow"><x-shape kind="arrow-right" style="background:#6A6157"></x-shape></div>
+<div class="node"><h3>Voice</h3><p class="label">ElevenLabs v4 speaks through the Perxona chick</p></div>
+</div>
+<div class="key in" style="--i:2; margin-top:32px;">
+<div class="key"><div class="swatch" style="background:#2B2620"></div><p class="label">decided in code</p></div>
+<div class="key"><div class="swatch" style="background:#E07A3F"></div><p class="label">our own model</p></div>
+<div class="key"><div class="swatch" style="background:#FFFDF8; border:2px solid #E2D8C9;"></div><p class="label">sponsor service</p></div>
+</div>
+<div class="row" style="gap:48px; margin-top:48px;">
+<div class="card grow in" style="--i:3;">
+<h3>Urgent words skip the model</h3>
+<p class="body">A stranger, smoke, bleeding: a fixed reply and an instant alert. No model call, nothing to go wrong.</p>
+</div>
+<div class="card grow in" style="--i:4;">
+<h3>Memory is allow-listed</h3>
+<p class="body">The model can suggest what to remember. Code keeps only allowed kinds, and drops worries on a flagged turn.</p>
+</div>
+</div>
+<aside>Here's the whole turn. The child's voice goes to ElevenLabs Scribe. Before any model sees the text, rules in code look for red flags in Japanese and English. If it's urgent, like a stranger at the door or smoke, the model is skipped entirely: a fixed reply and an alert. Otherwise the Foundry GPT model proposes a reply, an emotion and memory updates as strict JSON. Then code checks it: the reply can't promise secrecy, the face is picked from an allow-list of thirteen emotions, and only allowed kinds of memory are kept. Then our own model, Llama-Garvit, reads the reply as a second key. Only then does ElevenLabs speak it through the Perxona chick. Any model could sit in the brain box, because the decisions that matter are made in code.</aside>
+</section>
+</div>
+<div class="slide"><section id="model" class="warm" data-transition="fade">
+<h2 class="title in" style="--i:0;">Our own model reads every reply</h2>
+<div class="row" style="gap:64px; align-items:flex-start;">
+<div class="col" style="width:800px; gap:28px;">
+<h3 class="sub in" style="--i:1;">Llama-Garvit-1.0</h3>
+<p class="body in" style="--i:1;">A LoRA we trained on Llama Guard 3 1B for content aimed at children aged 4 to 12, served on a Modal L4.</p>
+<div class="row in" style="--i:2; gap:56px; align-items:flex-end;">
+<div class="col" style="gap:8px;"><p class="num">99.6%</p><p class="label">unsafe lines caught</p></div>
+<div class="col" style="gap:8px;"><p class="num-dim">51.9%</p><p class="label">base Llama Guard 3 1B</p></div>
+</div>
+<p class="label in" style="--i:3;">0.6% false alarms on 727 held-out lines, from the model card.</p>
+</div>
+<div class="card in" style="--i:3; width:800px; box-sizing:border-box;">
+<h3>Inside Okaeri, measured</h3>
+<table class="tbl">
+<tr><th>What the guard reads</th><th>caught</th><th>false alarms</th></tr>
+<tr><td>The Japanese reply</td><td>8 of 12</td><td>1 of 12</td></tr>
+<tr><td>Its English gloss</td><td class="job">12 of 12</td><td>4 of 12</td></tr>
+</table>
+<p class="body">It was trained on English, so the brain writes an English gloss beside each reply and the guard reads that. About 0.25 s once warm.</p>
+</div>
+</div>
+<p class="lead in" style="--i:4; margin-top:48px;">Code is key 1, the guard is key 2. It holds back a bad reply, never alerts a parent, and never blocks when it can't answer.</p>
+<aside>This is the part we added this week: our own fine-tuned model in the loop. Llama-Garvit is a LoRA on Meta's Llama Guard 3 1B, trained for content aimed at children four to twelve. On its 727 held-out lines it catches 99.6 percent of unsafe lines, against 51.9 for the base model, with 0.6 percent false alarms. We also measured it inside Okaeri on 24 labelled lines. Read in Japanese it caught 8 of 12, because it was trained on English. So the brain writes an English gloss of every reply, the guard reads the gloss, and it caught all 12. The cost is false alarms on lines written to sit right at the edge: 4 of 12. That's the trade we chose, because a held-back reply just becomes a gentle "tell me more". It's a second key, never the only one: it can't send an alert, and if Modal is cold or down, the reply goes through on the code checks alone.</aside>
+</section>
+</div>
+<div class="slide"><section id="stack" data-transition="fade">
+<h2 class="title in" style="--i:0;">Each service does one job</h2>
+<table class="tbl in" style="--i:1;">
+<tr><th style="width:500px;">Service</th><th style="width:240px;">Its job</th><th>What we chose or measured</th></tr>
+<tr><td class="who">Perxona Connect Kit</td><td class="job">The face</td><td>The chick, 60 motions. Code picks its emotion from 13.</td></tr>
+<tr><td class="who">ElevenLabs eleven_v4</td><td class="job">The voice</td><td>Jessica, chosen by measuring candidates. Code picks the audio tags.</td></tr>
+<tr><td class="who">ElevenLabs Scribe v3</td><td class="job">The ears</td><td>1.3 s to transcribe a 7 s clip.</td></tr>
+<tr><td class="who">Microsoft Foundry gpt5mini</td><td class="job">The brain</td><td>Strict JSON schema. About 2 s a turn, 4 s to read a worksheet.</td></tr>
+<tr><td class="who">Modal, one L4</td><td class="job">Our guard</td><td>Llama-Garvit-1.0. Scales to zero, kept warm on demo day.</td></tr>
+</table>
+<aside>Each service has exactly one job, behind one adapter in the code, so any of them can fail without taking the others down. Perxona is the face: the chick has sixty motions, and the emotion it shows is chosen by code from the thirteen it supports, so a worried child never gets a giggle. ElevenLabs is the voice and the ears. We picked the Jessica voice by generating the same lines with several voices and comparing them, and Scribe transcribes a seven-second clip in about 1.3 seconds. The brain is gpt5mini on Microsoft Foundry with a strict JSON schema. Our guard runs on a single L4 on Modal. If ElevenLabs is out of budget, the chick speaks with Perxona's own voice; if Scribe fails, the browser listens; if the brain fails, a fixed line keeps the turn safe.</aside>
+</section>
+</div>
+<div class="slide"><section id="trust" class="ink" data-transition="fade">
+<h2 class="title in" style="--i:0;">Promises, kept in code</h2>
+<div class="row" style="gap:96px; align-items:flex-start;">
+<div class="col grow in" style="--i:1; gap:28px;">
+<h3 class="sub hl">It will never</h3>
+<ul class="list roomy">
+<li>show a parent the transcript</li>
+<li>promise to keep a secret from a parent</li>
+<li>recognise faces; camera frames stay on the tablet</li>
+<li>speak in a parent's voice</li>
+<li>talk all afternoon: a daily cap, then "go play outside"</li>
+<li>give away a homework answer</li>
+</ul>
+</div>
+<div class="col grow in" style="--i:2; gap:28px;">
+<h3 class="sub hl">How we check</h3>
+<ul class="list roomy">
+<li>109 tests, with property tests for each promise</li>
+<li>every sum up to 99 checked: no hint gives an answer</li>
+<li>rate limits and daily caps on every paid route</li>
+<li>a usage ledger that counts, and never stores text</li>
+<li>a health check showing each vendor's credit left</li>
+</ul>
+</div>
+</div>
+<aside>A product for children has to be strict about what it won't do, so these are rules in code, each with a test. It never shows the transcript. It never promises secrecy. It never recognises faces. It never speaks in a parent's voice: a parent's voice note plays as their own recording. And it has a daily limit, after which it tells the child to go and play outside. It never gives away a homework answer. On the right is how we hold ourselves to it: 109 tests, including property tests that generate random inputs to check, for example, that a flag never disappears and that alerts never depend on what was said. Every paid call is rate-limited, capped per day and metered, so a stuck loop can't burn the credits.</aside>
+</section>
+</div>
+<div class="slide"><section id="close" class="warm fill">
+<h2 class="title in" style="--i:0;">Next: more of the afternoon</h2>
+<div class="row" style="gap:40px; align-items:stretch;">
+<div class="card grow in" style="--i:1;">
+<h3>Tomorrow's bag</h3>
+<p class="body">Reads the school letter and makes a checklist for the morning. Code keeps the dates.</p>
+</div>
+<div class="card grow in" style="--i:2;">
+<h3>Story time</h3>
+<p class="body">A short story in the chick's voice, with the day's frog drawing in it.</p>
+</div>
+<div class="card grow in" style="--i:3;">
+<h3>A guard that reads Japanese</h3>
+<p class="body">Train Llama-Garvit on Japanese lines, so it no longer needs the English gloss.</p>
+</div>
+</div>
+<div class="col push in" style="--i:4; gap:16px;">
+<p class="big">ありがとう</p>
+<p class="lead">Okaeri is running now: [demo URL]</p>
+</div>
+<aside>Where this goes next is more of the afternoon, each built the same way: the model proposes, code decides. Okaeri could read the school letter and make tomorrow's checklist, with code keeping the dates. Story time, in the chick's voice. And our own guard should learn Japanese, so it reads the child's language directly instead of an English gloss. Thank you. Come and walk past the tablet after the talks: the chick will say おかえり.</aside>
+</section>
+</div>
+<p class="help">arrows: next or previous slide, N: speaker notes</p><script>
+const fit = () => document.body.style.setProperty('--z', Math.min(1, (innerWidth - 32) / 1920));
+addEventListener('resize', fit); fit();
+const slides = [...document.querySelectorAll('.slide')];
+const current = () => slides.findIndex(s => s.getBoundingClientRect().bottom > innerHeight / 2);
+addEventListener('keydown', e => {
+  if (e.key === 'n' || e.key === 'N') { document.body.classList.toggle('notes'); return; }
+  const step = ['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key) ? 1
+             : ['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key) ? -1 : 0;
+  if (!step) return;
+  e.preventDefault();
+  const i = Math.max(0, Math.min(slides.length - 1, current() + step));
+  slides[i].scrollIntoView({ block: 'center' });
+});
+</script></body></html>

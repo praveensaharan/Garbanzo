@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest==9.2.0
+hypothesis==6.170.17
+# scripts/e2e_browser.py and scripts/pick_voice.py
+playwright==1.65.2
+pillow==13.0.0
