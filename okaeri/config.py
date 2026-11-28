@@ -2,7 +2,7 @@
 
 Every integration is optional: with no keys at all the app runs end to end on a
 rule-based brain, the browser's own voice and a drawn face, so it can be built
-and tested before any sponsor key arrives.
+and tested before any service key is set.
 """
 
 from __future__ import annotations
@@ -62,7 +62,7 @@ class Settings:
     demo_time: str             # "HH:MM": demo only, shifts the clock so a rehearsal at night reads as the afternoon
     guard_url: str             # our fine-tuned child guard on Modal (key 2); empty = code rules only
     guard_key: str
-    guard_keepwarm: bool       # ping the guard every 4 minutes (demo day; the GPU costs while warm)
+    guard_keepwarm: bool       # ping the guard every 4 minutes (for live demos; the GPU costs while warm)
     ledger_path: Path          # usage ledger (rule A6)
     cap_llm_calls: int         # daily caps on paid usage (rule A7); 0 = no cap
     cap_tts_chars: int
@@ -103,7 +103,7 @@ def load(env_file: Path | None = None) -> Settings:
     if env_file:
         _load_dotenv(env_file)
     else:
-        # This repo's .env first, then the shared ~/ideas/.env where the sponsor keys live.
+        # This repo's .env first, then the shared ~/ideas/.env where the service keys live.
         # OKAERI_ENV_FILE can point somewhere else. Real environment variables always win.
         _load_dotenv(ROOT / ".env")
         _load_dotenv(Path(os.getenv("OKAERI_ENV_FILE", str(Path.home() / "ideas" / ".env"))))

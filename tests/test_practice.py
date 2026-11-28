@@ -286,7 +286,7 @@ def test_every_scripted_line_is_voiced_ahead_with_the_tag_the_director_gives_it(
     assert (door.reply, door.audio_tag) in lines
 
 
-def test_demo_reset_gives_the_next_judge_a_fresh_afternoon(client):
+def test_demo_reset_gives_the_next_person_a_fresh_afternoon(client):
     client.post("/api/arrive", json={"child_id": "hana", "trigger": "door"})
     assert client.post("/api/arrive", json={"child_id": "hana", "trigger": "door"}).json() == {"skipped": True}
     assert client.post("/api/demo/reset", json={}).json() == {"ok": True}
@@ -296,7 +296,7 @@ def test_demo_reset_gives_the_next_judge_a_fresh_afternoon(client):
     assert "プリン" in home["reply"]                               # Mom's note is back
 
 
-def test_judge_view_shows_the_tablet_and_moms_phone_side_by_side(client):
+def test_demo_view_shows_the_tablet_and_moms_phone_side_by_side(client):
     page = client.get("/demo")
     assert page.status_code == 200 and 'id="tablet"' in page.text and 'id="phone"' in page.text
     assert 'ensureLogin("parent")' in page.text      # one passcode: parent access covers the tablet

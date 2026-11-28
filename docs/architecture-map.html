@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;600&display=swap">
 <style>
-/* Layout: one reading column (~68ch) with each diagram breaking out to a wider figure panel; sections run top to bottom in the order a judge's questions usually go. */
+/* Layout: one reading column (~68ch) with each diagram breaking out to a wider figure panel; sections run top to bottom in the order questions usually go. */
 :root {
   --bg: #f4f6f9;
   --surface: #ffffff;
@@ -135,7 +135,7 @@ html { scroll-behavior: smooth; }
 
 <header class="top">
   <div class="wrap">
-    <p class="eyebrow">AI Tinkerers Tokyo × Perxona × ElevenLabs · Sat 28 Nov 2026</p>
+    <p class="eyebrow">Architecture map</p>
     <h1>How おかえり Okaeri works</h1>
     <p class="lede">A companion on a tablet by the front door for the hours after school. One rule runs through every part: <span class="rule">the model proposes, code decides, a parent stays in charge.</span></p>
     <nav class="toc" aria-label="Sections">
@@ -146,8 +146,7 @@ html { scroll-behavior: smooth; }
       <a href="#fallbacks">When something fails</a>
       <a href="#privacy">What goes where</a>
       <a href="#numbers">Speed and spending</a>
-      <a href="#qa">Judge questions</a>
-      <a href="#saturday">Before Saturday</a>
+      <a href="#qa">Common questions</a>
     </nav>
   </div>
 </header>
@@ -640,8 +639,8 @@ html { scroll-behavior: smooth; }
 </section>
 
 <section id="qa">
-  <h2>Questions judges may ask</h2>
-  <p class="prose">Short answers you can say out loud, each with the file to open if they want to see the code.</p>
+  <h2>Common questions</h2>
+  <p class="prose">Short answers, each with the file to open to see the code.</p>
   <div class="qa">
     <article class="q">
       <h3>What if a child says something dangerous?</h3>
@@ -719,22 +718,10 @@ html { scroll-behavior: smooth; }
     <article class="q">
       <h3>What would you build next?</h3>
       <p>Tomorrow's bag checklist, story time with Text to Dialogue, a guard trained on Japanese, and gesture practice (お辞儀, いかのおすし) scored by code on the tablet, with no images leaving it.</p>
-      <p class="where">hackathon-playbooks/8 and 9</p>
     </article>
   </div>
 </section>
 
-<section id="saturday">
-  <h2>Check before Saturday</h2>
-  <ol class="checklist">
-    <li>Switch <code>ELEVENLABS_API_KEY</code> to the event's Creator account and raise <code>OKAERI_CAP_TTS_CHARS</code>. Make one real Eleven Music song to measure its credits and time.</li>
-    <li>Watch the chick sing once. If lip-sync looks wrong, open the tablet with <code>?song=audio</code>.</li>
-    <li>Start the server with <code>OKAERI_GUARD_KEEPWARM=1</code> and a fresh database; the guard's cold start is 3 to 4 minutes.</li>
-    <li>Have an answer ready on the avatar: Okaeri uses the legacy presenter with the chick, while bring-your-own VRM is the kit's new headline feature.</li>
-    <li>Trim the demo to 3 minutes; finalists get 3 minutes of demo and 2 of questions.</li>
-    <li>Start with <code>OKAERI_PASSCODE</code> set, so the phone can reach the laptop, and unlock the phone and the tablet once before going on stage.</li>
-  </ol>
-</section>
 
-<footer>Drawn from the code in <span class="mono">~/hackathons/okaeri</span> on 27 November 2026, with 167 tests passing. Numbers come from the README, the architecture doc and today's live run.</footer>
+<footer>Drawn from the code in this repository on 27 November 2026, with 167 tests passing. Numbers come from the README, the architecture doc and today's live run.</footer>
 </main>

@@ -9,3 +9,6 @@ data/
 # The design tool's working files (not part of the product)
 .hallmark/
 .DS_Store
+# Event-day working notes (kept locally, not part of the product)
+docs/SUBMISSION_FORM.md
+docs/HOME_REDESIGN.md

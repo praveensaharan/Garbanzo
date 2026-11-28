@@ -3,10 +3,12 @@
     # 1. A server of its own on 8210, paid side services off (the Perxona keys stay on, from the .env files):
     ELEVENLABS_API_KEY= OKAERI_GUARD_URL= OKAERI_GUARD_KEEPWARM= OKAERI_LLM=mock OKAERI_PASSCODE= \\
         .venv/bin/uvicorn --factory okaeri.app:create --host 127.0.0.1 --port 8210 &
-    # 2. One avatar load, about 23 presenter lines (Perxona credits), 10-15 minutes under swiftshader:
+    # 2. One avatar load, 17 presenter lines (Perxona credits), about 10 minutes under swiftshader:
     .venv/bin/python scripts/capture_chick.py
     # Re-pick frames or re-encode later from the saved raw frames, with no avatar and no credits:
     .venv/bin/python scripts/capture_chick.py --process-only --raw /tmp/chick-raw --picks picks.json
+    # Redo a few shots into an earlier run's raw dir (one avatar load), then process everything found there:
+    .venv/bin/python scripts/capture_chick.py --raw /tmp/chick-raw --only stills --shots chick-cheer,chick-caring
 
 Writes
     web/img/chick/chick-{wave,caring,cheer,sing,listen,think,lookdown,bye}.webp
@@ -83,30 +85,36 @@ MOTIONS = {
     "Listening 03": ("01KWV787R5FE3G9B595Q58V3K3", 7500),    # leaning in towards you
 }
 
+# Pick rules, seconds after the gesture is asked for (the line's PERFORMANCE_START): "peak[:a-b]" = the frame most
+# unlike the rest pose; "rise:f" / "fall:f" = the first frame reaching f of that peak on the way in / back out
+# (a bow: on the way down the head is low but the eyes look up; on the way back the eyes look down).
+# While a line is spoken, Perxona's Motion Director gestures to the words and often replaces the motion asked for
+# (seen for claps, arms-wide, bows and the lean-in), so those are captured silent; the face barely differs anyway.
 # name, line (None = silent), emotion, intensity, motion, pre-call, pick rule
 POSES = [
     ("chick-wave", "おかえり！きょうは どうだった？", "joy", "high", "Talking Gen 70", None, "peak"),
-    ("chick-caring", "だいじょうぶ？ ここに いるよ", "caring", "high", "Listening 03", None, "peak"),
-    ("chick-cheer", "やったー！すごいすごい！", "excitement", "high", "Talking Gen 63", None, "peak"),
-    ("chick-sing", "♪ おかえり おかえり きょうも たのしいね ♪", "joy", "high", "Talking Gen 25", None, "peak"),
+    ("chick-caring", None, None, None, "Listening 03", None, "peak"),
+    ("chick-cheer", None, None, None, "Talking Gen 63", None, "peak"),
+    ("chick-sing", "♪ おかえり おかえり きょうも たのしいね ♪", "joy", "high", "Talking Gen 25", None, "peak:1.8-2.0"),
     ("chick-listen", None, None, None, "Listening 01", "setListening", "peak"),
-    ("chick-think", None, None, None, "Listening 02", "setThinking", "peak"),
-    ("chick-lookdown", None, None, None, "Talking Gen 72", None, "rise:0.5"),
-    ("chick-bye", "またあしたね！ばいばい！", "joy", "high", "Talking Gen 69", None, "peak"),
+    ("chick-think", None, None, None, "Listening 02", "setThinking", "peak:6.3-7.6"),
+    ("chick-lookdown", None, None, None, "Talking Gen 72", None, "fall:0.4"),
+    ("chick-bye", "またあしたね！ばいばい！", "joy", "high", "Talking Gen 69", None, "peak:1.9-2.2"),
 ]
 # Neutral intensity looked the same as idle on this chick (so did high, for the face); high moves the body more.
+# emotion, line (None = silent), motion, pick rule
 EMOTIONS = [
-    ("joy", "わあ、うれしいな！", "Talking Gen 66", "peak"),
-    ("excitement", "やったね！ すごいよ！", "Talking Gen 68", "peak"),
-    ("admiration", "すごいね！ かっこいい！", "Talking Gen 62", "peak"),
-    ("caring", "だいじょうぶだよ", "Listening 03", "peak"),
-    ("gratitude", "ありがとう！", "Talking Gen 09", "rise:0.45"),
+    ("joy", None, "Talking Gen 68", "peak"),
+    ("excitement", "やったね！ すごいよ！", "Talking Gen 68", "peak"),       # the Motion Director claps
+    ("admiration", None, "Talking Gen 62", "peak"),
+    ("caring", "だいじょうぶだよ", "Listening 03", "peak"),                  # the Motion Director's OK hand
+    ("gratitude", None, "Talking Gen 09", "peak"),                        # a deep bow
     ("sadness", "そっか…かなしかったね", "Talking Gen 79", "peak"),
-    ("disappointment", "ざんねんだったね", "Talking Gen 72", "rise:0.5"),
+    ("disappointment", None, "Talking Gen 72", "fall:0.8"),              # coming up: eyes shut, a sigh
     ("annoyance", "もう！ちゃんと きいてよ", "Talking Gen 78", "peak"),
     ("embarrassment", "えへへ、はずかしいな", "Talking Gen 58", "peak"),
     ("curiosity", "なになに？ おしえて！", "Talking Gen 29", "peak"),
-    ("surprise", "えっ、ほんとに！？", "Talking Gen 40", "peak"),
+    ("surprise", "えっ、ほんとに！？", "Talking Gen 40", "peak:1.8-3.8"),
     ("realization", "あっ、わかった！", "Talking Gen 64", "peak"),
     ("confusion", "うーん、どうしてかな？", "Talking Gen 46", "peak"),
 ]
@@ -188,6 +196,8 @@ class Screencast:
 
 def save_frames(frames, out: Path, t_ref: float, t_from: float, t_to: float, ext: str) -> int:
     out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob("f*.*"):  # a shot taken again replaces its earlier frames
+        old.unlink()
     n = 0
     for ts, data in frames:
         if t_from <= ts <= t_to:
@@ -245,8 +255,11 @@ async def perform(page, cast, motions, out: Path, line, emotion, intensity, moti
     return meta
 
 
-async def capture(url: str, raw: Path, only: set[str]):
+async def capture(url: str, raw: Path, only: set[str], shots: set[str] | None = None):
     from playwright.async_api import async_playwright
+
+    def wanted(name: str) -> bool:
+        return not shots or name in shots
 
     try:
         names = {m["name"]: m["id"] for m in json.load(urllib.request.urlopen(f"{url}/api/motions"))["motions"]}
@@ -276,18 +289,24 @@ async def capture(url: str, raw: Path, only: set[str]):
             await set_mode(page, cdp, "still")
             if only & {"stills", "poses"}:
                 for name, line, emo, inten, motion, pre, _ in POSES:
-                    await perform(page, cast, motions, raw / name, line, emo, inten, motion, pre)
-                    await asyncio.sleep(1.0)
+                    if wanted(name):
+                        await perform(page, cast, motions, raw / name, line, emo, inten, motion, pre)
+                        await asyncio.sleep(1.0)
             if only & {"stills", "emotions"}:
                 for emo, line, motion, _ in EMOTIONS:
-                    await perform(page, cast, motions, raw / f"chick-emotion-{emo}", line, emo, "high", motion, None)
-                    await asyncio.sleep(1.0)
+                    name = f"chick-emotion-{emo}"
+                    if wanted(name):
+                        await perform(page, cast, motions, raw / name, line, emo if line else None,
+                                      "high" if line else None, motion, None)
+                        await asyncio.sleep(1.0)
 
-        if only & {"video"}:
+        if only & {"video"} and any(wanted(c) for c in CLIPS):
             await set_mode(page, cdp, "video")
             box = await page.evaluate("(() => { const r = document.querySelector('#avatar-wrap').getBoundingClientRect();"
                                       " return [r.x, r.y, r.width, r.height].map(Math.round); })()")
             for clip, (lines, _) in CLIPS.items():
+                if not wanted(clip):
+                    continue
                 out = raw / "video" / clip
                 await cast.start("jpeg")
                 await asyncio.sleep(1.5)
@@ -318,6 +337,13 @@ def alpha_small(f: Path):
     return a.resize((a.width // 8, a.height // 8))
 
 
+def clipped(f: Path) -> bool:
+    """Alpha touching the stage's left, right or top edge: a hand or the comb is cut off."""
+    box = alpha_bbox(Image.open(f))
+    x0, y0, x1, _ = (PAD, PAD, PAD + STILL["w"], PAD + STILL["h"])
+    return not box or box[0] <= x0 or box[2] >= x1 or box[1] <= y0
+
+
 def pick_frame(shot: Path, rule: str, override: str | None) -> Path | None:
     files = sorted(shot.glob("f*.png"))
     if not files:
@@ -326,15 +352,22 @@ def pick_frame(shot: Path, rule: str, override: str | None) -> Path | None:
         return next(f for f in files if f.stem.startswith(override))
     meta = json.loads((shot / "meta.json").read_text())
     dur = meta["motion_ms"] / 1000
+    kind, _, arg = rule.partition(":")
+    lo, hi = 0.9, dur + 1.6
+    if kind == "peak" and arg:
+        lo, hi = (float(v) for v in arg.split("-"))
     rest = min(files, key=lambda f: abs(frame_time(f) - 0.3))           # the pose as the gesture is asked for
-    window = [f for f in files if 0.9 <= frame_time(f) <= dur + 1.6] or files
+    window = [f for f in files if lo <= frame_time(f) <= hi] or files
+    window = [f for f in window if not clipped(f)] or window
     ref = alpha_small(rest)
     score = {f: sum(ImageChops.difference(ref, alpha_small(f)).histogram()[128:]) for f in window}
-    best = max(score.values())
-    if rule.startswith("rise:"):
-        frac = float(rule[5:])
-        return next(f for f in window if score[f] >= frac * best)
-    return max(window, key=score.get)
+    best = max(window, key=score.get)
+    if kind == "rise":
+        return next(f for f in window if score[f] >= float(arg) * score[best])
+    if kind == "fall":
+        after = window[window.index(best):]
+        return next((f for f in after if score[f] < float(arg) * score[best]), after[-1])
+    return best
 
 
 def alpha_bbox(im: Image.Image):
@@ -344,7 +377,7 @@ def alpha_bbox(im: Image.Image):
 def padded(box, size, pad):
     x0, y0, x1, y1 = box
     return (max(0, x0 - pad), max(0, y0 - pad), min(size[0], x1 + pad),
-            y1 if y1 >= size[1] - 1 else min(size[1], y1 + pad))  # a body cut by the frame stays flush with the edge
+            y1 if y1 >= PAD + STILL["h"] - 1 else min(size[1], y1 + pad))  # the half-body cut stays flush
 
 
 def save_webp(im: Image.Image, path: Path, height: int = 900) -> str:
@@ -359,8 +392,9 @@ def save_webp(im: Image.Image, path: Path, height: int = 900) -> str:
 
 
 def edge_warnings(box, size) -> list[str]:
-    x0, y0, x1, y1 = box
-    return [side for side, hit in (("top", y0 <= 0), ("left", x0 <= 0), ("right", x1 >= size[0])) if hit]
+    """Sides where the character touches the stage edge (the bottom is the half-body shot's own cut)."""
+    x0, y0, x1, _ = box
+    return [side for side, hit in (("top", y0 <= PAD), ("left", x0 <= PAD), ("right", x1 >= PAD + STILL["w"])) if hit]
 
 
 def review_sheet(shot: Path, chosen: Path, out: Path):
@@ -489,6 +523,8 @@ def main():
     ap.add_argument("--url", default="http://127.0.0.1:8210")
     ap.add_argument("--raw", type=Path, help="where raw frames go (kept); default: a new temp dir")
     ap.add_argument("--only", default="stills,video", help="any of: stills, poses, emotions, video")
+    ap.add_argument("--shots", help="capture only these (comma-separated names, e.g. chick-cheer,chick-hero); "
+                                    "the processing step still uses every shot found in --raw")
     ap.add_argument("--process-only", action="store_true", help="skip the browser; re-pick and re-encode from --raw")
     ap.add_argument("--picks", type=Path, help='JSON {"chick-wave": "f012", "chick-hero": "f010-f150", ...}')
     a = ap.parse_args()
@@ -497,7 +533,7 @@ def main():
     picks = json.loads(a.picks.read_text()) if a.picks else {}
     log("raw frames:", raw)
     if not a.process_only:
-        asyncio.run(capture(a.url, raw, only))
+        asyncio.run(capture(a.url, raw, only, set(a.shots.split(",")) if a.shots else None))
     process_stills(raw, picks, only)
     if "video" in only:
         for clip, (_, (lo, hi)) in CLIPS.items():

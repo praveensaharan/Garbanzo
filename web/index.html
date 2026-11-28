@@ -36,6 +36,119 @@
 
   <main class="stage">
     <div id="avatar-wrap">
+      <!-- The 玄関 behind the chick, drawn inline so the front door can open when someone comes home. -->
+      <svg id="genkan" class="genkan" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="g-wall" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f7eedf"/>
+            <stop offset="1" stop-color="#efe2cd"/>
+          </linearGradient>
+          <linearGradient id="g-light" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fff6dc" stop-opacity=".85"/>
+            <stop offset="1" stop-color="#fff6dc" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="g-wood" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#b98652"/>
+            <stop offset=".5" stop-color="#c79563"/>
+            <stop offset="1" stop-color="#b07c49"/>
+          </linearGradient>
+          <linearGradient id="g-floor" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#d9b88c"/>
+            <stop offset="1" stop-color="#c9a273"/>
+          </linearGradient>
+          <linearGradient id="g-tile" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#cfc6ba"/>
+            <stop offset="1" stop-color="#bdb3a6"/>
+          </linearGradient>
+          <radialGradient id="g-glow" cx=".5" cy=".42" r=".55">
+            <stop offset="0" stop-color="#fff8e8" stop-opacity=".9"/>
+            <stop offset="1" stop-color="#fff8e8" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="g-outside" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffc98a"/>
+            <stop offset=".55" stop-color="#ffe7bf"/>
+            <stop offset="1" stop-color="#fff4dc"/>
+          </linearGradient>
+          <linearGradient id="g-spill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff3d1" stop-opacity=".95"/>
+            <stop offset="1" stop-color="#fff3d1" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+
+        <!-- wall, wainscot and evening light from the high window -->
+        <rect width="1600" height="1000" fill="url(#g-wall)"/>
+        <rect y="600" width="1600" height="170" fill="#e7d6bb"/>
+        <rect y="596" width="1600" height="8" fill="#d6bf9b"/>
+        <polygon points="40,0 360,0 900,760 300,760" fill="url(#g-light)"/>
+        <ellipse cx="800" cy="430" rx="520" ry="380" fill="url(#g-glow)"/>
+
+        <!-- high window -->
+        <rect x="120" y="70" width="240" height="120" rx="10" fill="#fdf4dd" stroke="#c9a77c" stroke-width="10"/>
+        <line x1="240" y1="70" x2="240" y2="190" stroke="#c9a77c" stroke-width="8"/>
+
+        <!-- front door (right): the frame, the evening outside, and the leaf that swings open on its hinge -->
+        <rect x="1150" y="150" width="330" height="620" rx="6" fill="#8a5f3b"/>
+        <g class="doorway">
+          <rect x="1170" y="170" width="290" height="600" fill="url(#g-outside)"/>
+          <circle cx="1330" cy="430" r="46" fill="#ffb067" opacity=".8"/>
+          <path d="M1170 560 q60 -40 120 -10 q70 -40 170 0 v210 h-290z" fill="#9fbf86"/>
+          <path d="M1270 770 l30 -150 h30 l30 150z" fill="#eadcc4"/>
+        </g>
+        <g class="door-leaf">
+          <rect x="1170" y="170" width="290" height="600" rx="4" fill="url(#g-wood)"/>
+          <rect x="1200" y="210" width="230" height="230" rx="6" fill="none" stroke="#a6743f" stroke-width="8"/>
+          <rect x="1200" y="480" width="230" height="250" rx="6" fill="none" stroke="#a6743f" stroke-width="8"/>
+          <rect x="1255" y="250" width="120" height="150" rx="6" fill="#f6ecd4" opacity=".75"/>
+          <circle cx="1210" cy="470" r="14" fill="#e3c27a" stroke="#a8823a" stroke-width="4"/>
+        </g>
+
+        <!-- hook with a red randoseru -->
+        <rect x="1046" y="300" width="60" height="12" rx="6" fill="#8a5f3b"/>
+        <path d="M1076 312 v26" stroke="#8a5f3b" stroke-width="8" stroke-linecap="round"/>
+        <rect x="1028" y="336" width="96" height="112" rx="22" fill="#d2483d"/>
+        <path d="M1028 380 q48 -26 96 0 v-16 q-48 -26 -96 0z" fill="#b53a31"/>
+        <rect x="1066" y="398" width="20" height="14" rx="3" fill="#f2d27a"/>
+
+        <!-- shoe cabinet (left) with a plant and a framed frog drawing -->
+        <rect x="150" y="540" width="420" height="230" rx="10" fill="#c59463"/>
+        <rect x="140" y="526" width="440" height="22" rx="6" fill="#ad7c4c"/>
+        <line x1="360" y1="560" x2="360" y2="760" stroke="#a87747" stroke-width="6"/>
+        <circle cx="340" cy="660" r="6" fill="#8a5f3b"/>
+        <circle cx="380" cy="660" r="6" fill="#8a5f3b"/>
+        <rect x="460" y="468" width="70" height="60" rx="10" fill="#e9e1d4" stroke="#cbb89a" stroke-width="4"/>
+        <ellipse cx="478" cy="452" rx="26" ry="34" fill="#7fae7a" transform="rotate(-25 478 452)"/>
+        <ellipse cx="512" cy="448" rx="24" ry="36" fill="#6c9d68" transform="rotate(22 512 448)"/>
+        <ellipse cx="495" cy="430" rx="18" ry="34" fill="#8dbc87"/>
+        <rect x="200" y="300" width="200" height="160" rx="6" fill="#fffaf0" stroke="#b98a5c" stroke-width="12"/>
+        <ellipse cx="300" cy="400" rx="54" ry="36" fill="#7cc06f"/>
+        <circle cx="276" cy="362" r="18" fill="#7cc06f"/><circle cx="324" cy="362" r="18" fill="#7cc06f"/>
+        <circle cx="276" cy="360" r="8" fill="#fff"/><circle cx="324" cy="360" r="8" fill="#fff"/>
+        <circle cx="278" cy="361" r="4" fill="#2b2620"/><circle cx="322" cy="361" r="4" fill="#2b2620"/>
+        <path d="M282 410 q18 12 36 0" stroke="#2b2620" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+        <!-- raised wooden floor (上がり框) and the tiled entrance (土間) -->
+        <rect y="770" width="1600" height="80" fill="url(#g-floor)"/>
+        <rect y="842" width="1600" height="22" fill="#a77a4c"/>
+        <rect y="864" width="1600" height="136" fill="url(#g-tile)"/>
+        <g stroke="#b2a797" stroke-width="3">
+          <line x1="0" y1="930" x2="1600" y2="930"/>
+          <line x1="200" y1="864" x2="160" y2="1000"/><line x1="520" y1="864" x2="500" y2="1000"/>
+          <line x1="840" y1="864" x2="840" y2="1000"/><line x1="1160" y1="864" x2="1180" y2="1000"/>
+          <line x1="1440" y1="864" x2="1480" y2="1000"/>
+        </g>
+
+        <polygon class="spill" points="1170,770 1460,770 1600,1000 1020,1000" fill="url(#g-spill)"/>
+
+        <!-- small yellow shoes, kicked off once she's home -->
+        <g class="shoes">
+        <g transform="translate(1180 905) rotate(-8)">
+          <path d="M0 0 q10 -26 46 -22 q30 2 34 22 z" fill="#f2c94c"/><rect x="-2" y="-2" width="84" height="8" rx="4" fill="#e4e0d8"/>
+        </g>
+        <g transform="translate(1290 918) rotate(10)">
+          <path d="M0 0 q10 -26 46 -22 q30 2 34 22 z" fill="#f2c94c"/><rect x="-2" y="-2" width="84" height="8" rx="4" fill="#e4e0d8"/>
+        </g>
+        </g>
+      </svg>
       <sv-presenter id="presenter"></sv-presenter>
       <!-- The drawn face: asleep until Start, then the stand-in when Perxona isn't configured. -->
       <div id="face" class="face" data-emotion="sleep" aria-hidden="true" hidden>
@@ -59,9 +172,9 @@
     </div>
 
     <section class="controls" id="controls">
-      <!-- What to notice: one plain sentence per beat, so a judge sees why each moment matters. -->
+      <!-- What to notice: one plain sentence per beat, so anyone trying it sees why each moment matters. -->
       <p id="notice" class="notice" aria-live="polite" hidden>3:40 p.m. Hana, 8, lets herself into an empty flat. Tap <b>1</b> to begin.</p>
-      <!-- The demo script: each beat is one tap, so a judge can try the whole afternoon with no camera, mic or worksheet. -->
+      <!-- The demo script: each beat is one tap, so anyone can try the whole afternoon with no camera, mic or worksheet. -->
       <div class="row rail" id="rail" role="group" aria-label="Demo script" hidden>
         <span class="rail-label">Try it</span>
         <button type="button" data-step="door">1 · Someone comes in</button>

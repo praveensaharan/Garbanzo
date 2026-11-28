@@ -220,7 +220,7 @@ def build(settings: cfg.Settings | None = None, music: Music | None = None) -> F
                     await asyncio.sleep(1200)
             asyncio.create_task(keep_weather())
         if guard.ready and settings.guard_keepwarm:
-            # Demo day only: an L4 costs about $0.80 an hour while warm. Without this, the GPU starts on the first
+            # For live demos only: an L4 costs about $0.80 an hour while warm. Without this, the GPU starts on the first
             # reply (replies pass on the code rules alone until it is up) and scales to zero after 5 idle minutes.
             async def keep_guard_warm():
                 while True:
@@ -305,8 +305,8 @@ def build(settings: cfg.Settings | None = None, music: Music | None = None) -> F
         return FileResponse(WEB / "parent.html")
 
     @app.get("/demo")
-    def judge_view(request: Request):
-        """The judge view: the tablet and Mom's phone side by side (one passcode covers both). In a public demo
+    def demo_view(request: Request):
+        """The demo view: the tablet and Mom's phone side by side (one passcode covers both). In a public demo
         (OKAERI_DEMO_OPEN=1) it opens with no typing: the page itself carries parent access for this browser."""
         resp = FileResponse(WEB / "demo.html")
         if settings.demo_open and settings.passcode:
@@ -622,7 +622,7 @@ def build(settings: cfg.Settings | None = None, music: Music | None = None) -> F
     # demo: start the afternoon again ------------------------------------------------
     @app.post("/api/demo/reset")
     async def demo_reset():
-        """Wipe the day and re-seed the demo family, so judges trying it one after another each get a fresh
+        """Wipe the day and re-seed the demo family, so people trying it one after another each get a fresh
         afternoon (the door greeting, the practice limit and today's song are all per day)."""
         parent_rate.take()
         def reset():
@@ -714,7 +714,7 @@ def build(settings: cfg.Settings | None = None, music: Music | None = None) -> F
 
 
 async def _upstream(settings: cfg.Settings, perxona: bool = True) -> dict:
-    """Live checks against the sponsors: Perxona credit, ElevenLabs quota, the brain's endpoint."""
+    """Live checks against the outside services: Perxona credit, ElevenLabs quota, the brain's endpoint."""
     out: dict = {}
     async with httpx.AsyncClient(timeout=10) as client:
         if perxona and settings.perxona_secret:

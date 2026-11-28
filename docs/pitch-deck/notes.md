@@ -18,7 +18,7 @@ If the live demo fails, these are the same three moments captured from the runni
 
 ## 5. It speaks first, without knowing faces
 
-The organisers reward companions where the avatar is the point, so Okaeri now speaks first. The parent taps Watch the door once, which is also what lets the tablet play sound. When the child walks in, the chick greets them by name before they touch anything. How it sees is the important part: it never recognises faces. Five times a second it compares a tiny 64 by 48 grey copy of the frame with the last one, in memory, and counts how many pixels changed, after taking out the overall brightness so a light switching on isn't a person. Nothing is stored or sent, and the camera turns off as soon as someone is seen. Code then decides: a second door arrival within thirty minutes is ignored, so walking past the tablet again doesn't restart the afternoon.
+The avatar should be the point, so Okaeri speaks first. The parent taps Watch the door once, which is also what lets the tablet play sound. When the child walks in, the chick greets them by name before they touch anything. How it sees is the important part: it never recognises faces. Five times a second it compares a tiny 64 by 48 grey copy of the frame with the last one, in memory, and counts how many pixels changed, after taking out the overall brightness so a light switching on isn't a person. Nothing is stored or sent, and the camera turns off as soon as someone is seen. Code then decides: a second door arrival within thirty minutes is ignored, so walking past the tablet again doesn't restart the afternoon.
 
 ## 6. Homework: code does the marking
 

@@ -3,39 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Okaeri judge view</title>
+  <title>Okaeri demo view</title>
   <meta name="description" content="The tablet at the front door and Mom's phone at work, side by side: see what the child hears and what the parent gets.">
   <link rel="stylesheet" href="/static/style.css">
   <style>
-    body.judge { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); }
-    .judge-bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
-    .judge-bar .brand { font-size: 20px; font-weight: 700; }
-    .judge-bar .brand small { font-weight: 400; color: var(--muted); }
-    .judge-bar p { margin: 0; color: var(--muted); font-size: 15px; }
-    .judge-grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; padding: 12px 16px 16px; height: calc(100vh - 64px); box-sizing: border-box; }
-    .judge-col { display: flex; flex-direction: column; min-height: 0; }
-    .judge-col h2 { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
-    .judge-col iframe { flex: 1; width: 100%; min-height: 0; border: 0; background: var(--bg); }
+    body.demo-view { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); }
+    .demo-bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+    .demo-bar .brand { font-size: 20px; font-weight: 700; }
+    .demo-bar .brand small { font-weight: 400; color: var(--muted); }
+    .demo-bar p { margin: 0; color: var(--muted); font-size: 15px; }
+    .demo-grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; padding: 12px 16px 16px; height: calc(100vh - 64px); box-sizing: border-box; }
+    .demo-col { display: flex; flex-direction: column; min-height: 0; }
+    .demo-col h2 { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+    .demo-col iframe { flex: 1; width: 100%; min-height: 0; border: 0; background: var(--bg); }
     .tablet-frame { flex: 1; display: flex; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
     .phone-frame { flex: 1; display: flex; border: 10px solid #2b2620; border-radius: 36px; overflow: hidden; background: var(--bg); }
     @media (max-width: 1000px) {
-      .judge-grid { grid-template-columns: 1fr; height: auto; }
+      .demo-grid { grid-template-columns: 1fr; height: auto; }
       .tablet-frame { height: 92vh; }
       .phone-frame { height: 80vh; max-width: 420px; }
     }
   </style>
 </head>
-<body class="judge">
-  <header class="judge-bar">
+<body class="demo-view">
+  <header class="demo-bar">
     <span class="brand">おかえり <small>Okaeri</small></span>
     <p>Left: the tablet at the front door. Right: Mom's phone at work. Press <b>Start</b>, then tap the steps under the chick.</p>
   </header>
-  <main class="judge-grid">
-    <section class="judge-col" aria-label="The tablet at the front door">
+  <main class="demo-grid">
+    <section class="demo-col" aria-label="The tablet at the front door">
       <h2>The tablet at the door (what Hana sees and hears)</h2>
       <div class="tablet-frame"><iframe id="tablet" title="The tablet at the front door" allow="autoplay; camera; microphone; fullscreen"></iframe></div>
     </section>
-    <section class="judge-col" aria-label="Mom's phone">
+    <section class="demo-col" aria-label="Mom's phone">
       <h2>Mom's phone at work (what she gets: never Hana's words)</h2>
       <div class="phone-frame"><iframe id="phone" title="Mom's phone"></iframe></div>
     </section>

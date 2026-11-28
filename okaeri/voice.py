@@ -2,7 +2,7 @@
 
 `presentWithAudio()` needs a complete WAV or MP3, so we ask ElevenLabs for raw
 PCM (22.05 kHz, allowed on the Creator plan) and wrap it in a WAV header.
-Tricks learned from the organiser's own Maker demo:
+Tricks learned from the Maker demo:
 
 * a fixed seed and stability 0.75 so the voice sounds the same every line;
 * audio tags (e.g. [warmly]) only on the v3/v4 family, chosen by the director;

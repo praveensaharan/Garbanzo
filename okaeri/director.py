@@ -17,7 +17,7 @@ EMOTIONS: tuple[str, ...] = (
 )
 INTENSITIES: tuple[str, ...] = ("low", "neutral", "high")
 
-# Audio tags per emotion (the mapping the organiser's Maker demo uses on eleven_v3).
+# Audio tags per emotion (the mapping the Maker demo uses on eleven_v3).
 AUDIO_TAG = {
     "joy": "[happy]", "excitement": "[excited]", "admiration": "[impressed]", "caring": "[warmly]",
     "gratitude": "[happy]", "curiosity": "[curious]", "surprise": "[surprised]", "realization": "[excited]",

@@ -188,7 +188,16 @@ sv-presenter { display: block; width: 100%; height: 100%; }
 #threads:empty::before { content: "No unfinished stories."; margin-left: -18px; }
 
 /* the 玄関 backdrop behind Perxona's transparent scene (and the drawn face) */
-.tablet #avatar-wrap { background: url("/static/genkan.svg") center bottom / cover no-repeat, linear-gradient(var(--stage-top), var(--stage-bottom)); }
+.tablet #avatar-wrap { isolation: isolate; background: linear-gradient(var(--stage-top), var(--stage-bottom)); }
+/* the 玄関 behind the chick: the front door swings open on its hinge when someone comes home */
+.genkan { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.genkan .door-leaf { transform-box: view-box; transform-origin: 1460px 470px; transition: transform .9s cubic-bezier(.3, .7, .2, 1), filter .9s; }
+.genkan.open .door-leaf { transform: scaleX(.12) skewY(-3deg); filter: brightness(.8); }
+.genkan .spill { opacity: 0; transition: opacity .9s; }
+.genkan.open .spill { opacity: .9; }
+.genkan .shoes { opacity: 0; transform: translateY(-18px); transition: opacity .5s, transform .5s cubic-bezier(.3, 1.5, .5, 1); }
+.genkan.home .shoes { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .genkan .door-leaf, .genkan .spill, .genkan .shoes { transition: none; } }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .tablet #avatar-wrap { background-blend-mode: multiply; background-color: #8c7a66; }
 }

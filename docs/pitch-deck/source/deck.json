@@ -8,7 +8,7 @@
   "sections": {
     "s1": {"description": "Why: a child comes home to an empty flat, and nobody says おかえり.", "start": "cover"},
     "s2": {"description": "What Okaeri does at the door, shown live and in real screens.", "start": "demo"},
-    "s3": {"description": "How it is built: code decides, our own model guards, the sponsors each do one job.", "start": "how"},
+    "s3": {"description": "How it is built: code decides, our own model guards, each outside service does one job.", "start": "how"},
     "s4": {"description": "Close: what it will never do, and what comes next.", "start": "trust"}
   },
   "faces": {

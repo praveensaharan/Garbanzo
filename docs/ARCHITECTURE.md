@@ -12,9 +12,9 @@ This document is the contract for the code. Rule IDs (A1, S3, …) are cited in 
 |---|---|---|
 | Server | Python 3.12, FastAPI, Uvicorn, SQLite | One process, no build step, easy to deploy on Cloud Run |
 | Front end | Plain HTML/CSS/ES modules (no build) | The tablet and phone pages load instantly and are easy to read |
-| Face | Perxona Connect Kit `<sv-presenter>` (legacy presenter), chick mascot on the transparent scene over `web/genkan.svg` | Sponsor; expressive 3D avatar with 13 emotions and 60 motions |
-| Voice | ElevenLabs `eleven_v4` via HTTP → WAV → `presentWithAudio()` | Sponsor; natural Japanese; code-chosen audio tags |
-| Ears | ElevenLabs Scribe (`scribe_v3`) on one recorded utterance per turn | Sponsor; better Japanese than browser recognition; the key stays server-side |
+| Face | Perxona Connect Kit `<sv-presenter>` (legacy presenter), chick mascot on the transparent scene over `web/genkan.svg` | Expressive 3D avatar with 13 emotions and 60 motions |
+| Voice | ElevenLabs `eleven_v4` via HTTP → WAV → `presentWithAudio()` | Natural Japanese; code-chosen audio tags |
+| Ears | ElevenLabs Scribe (`scribe_v3`) on one recorded utterance per turn | Better Japanese than browser recognition; the key stays server-side |
 | Brain | Microsoft Foundry GPT (`gpt5mini`, strict JSON schema); Gemini or a rule-based mock as alternatives. It also reads homework photos (transcribes only) | Any model works because code makes the decisions |
 | Door watcher | `web/door.js`: movement in a 64×48 grey copy of the camera frame, on the tablet | Speaks first without face recognition; nothing leaves the device |
 | Guard (key 2) | **Llama-Garvit-1.0**, our LoRA on Llama Guard 3 1B, served on Modal (L4, scales to zero) | Our own child-safety model checks every ordinary reply before the child hears it |

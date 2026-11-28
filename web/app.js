@@ -101,7 +101,7 @@ function whenReady(ms = 90000) {
 async function wake() {
   $("#start").hidden = true;
   $("#rail").hidden = $("#quick").hidden = $("#more").hidden = $("#notice").hidden = false;
-  if (testFace) {   // automated UI tests only (?face=drawn): never reached by a family or a judge
+  if (testFace) {   // automated UI tests only (?face=drawn): never reached by a family or a visitor
     face.hidden = false;
     face.dataset.emotion = "joy";
     presenter.hidden = true;
@@ -265,6 +265,20 @@ async function playRelay(items) {
   }
 }
 
+// ── the front door: it swings open when someone comes home ────────────────────
+// Only the drawing moves (the 玄関 behind the chick); nothing here depends on the camera. The shoes appear once
+// she's in, and stay until the demo starts the afternoon again.
+const genkan = $("#genkan");
+let doorSwungToday = false;
+async function swingDoor({ shoes = false, holdMs = 1400 } = {}) {
+  if (!genkan) return;
+  doorSwungToday = true;
+  genkan.classList.add("open");
+  await pause(900 + holdMs);
+  genkan.classList.remove("open");
+  if (shoes) setTimeout(() => genkan.classList.add("home"), 500);
+}
+
 // ── conversation ───────────────────────────────────────────────────────────
 function soft() {
   const s = {};
@@ -281,10 +295,14 @@ async function arrive(trigger = "button", listenAfter = true) {
   stopDoor();
   let waiting = false;
   try {
+    // The door opens as she comes in: ただいま on a door that hasn't opened yet swings it at once; a door arrival
+    // swings it once the server says it's a real arrival (walking past again within 30 minutes isn't).
+    if (trigger !== "door" && !doorSwungToday) swingDoor({ shoes: true });
     presenter.setThinking?.(true);
     const res = await api("/api/arrive", { child_id: childId(), trigger });
     presenter.setThinking?.(false);
     if (res.skipped) return status("Greeted a moment ago", "the door watcher saw someone, but the child already arrived");
+    if (trigger === "door") swingDoor({ shoes: true });
     waiting = !!res.await_tadaima;
     arrived = !waiting;
     if (waiting) status("Waiting for ただいま", "movement can't tell who came in: nothing personal until the child answers");
@@ -506,6 +524,7 @@ async function parentArrives() {
   if (busy && !(await whenIdle(30000))) return;
   busy = true;
   try {
+    swingDoor({ holdMs: 1800 });   // Mom comes in
     const msg = await api("/api/parent/arrive", { child_id: childId() });
     // Today's song is written and made while the chick reads the summary, so nobody waits for it.
     const song = api("/api/song", { child_id: childId() }).catch((err) => { console.warn("song", err); return null; });
@@ -751,7 +770,7 @@ async function sampleHomework() {
   await checkHomework(r.ok ? await r.blob() : null);
 }
 
-// What to notice at each beat (for judges): one plain sentence on why the moment matters.
+// What to notice at each beat (for anyone trying the demo): one plain sentence on why the moment matters.
 const NOTICE = {
   door: "Someone walks in. Movement can't tell a child from a stranger, so the chick says a plain おかえり: no name, no Mom's note. Mom's phone only hears \"someone came in\".",
   tadaima: "Hana answers ただいま. Now it greets her by name, passes on Mom's note and asks about yesterday's quarrel. Mom's phone: \"Hana got home\".",
@@ -777,6 +796,8 @@ async function resetDemo() {
   if (busy && !(await whenIdle())) return;
   await api("/api/demo/reset", {});
   arrived = false;
+  doorSwungToday = false;
+  genkan?.classList.remove("open", "home");
   hideDrill();
   closeHomework();
   $("#log").replaceChildren();

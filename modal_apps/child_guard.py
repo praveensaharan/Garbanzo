@@ -22,7 +22,7 @@ from fastapi import Header, HTTPException
 
 BASE_MODEL = "meta-llama/Llama-Guard-3-1B"
 ADAPTER = "pra40109/Llama-Garvit-1.0"
-# In order of preference: when Modal has no L4 free (it happened on demo day, 2026-11-28), take an A10G or a T4.
+# In order of preference: when Modal has no L4 free (it happened on 2026-11-28), take an A10G or a T4.
 GPU = ["L4", "A10G", "T4"]
 MAX_LINES, MAX_CHARS = 16, 1000
 POLICY = pathlib.Path(__file__).resolve().parents[1] / "okaeri" / "guard_policy.py"

@@ -20,12 +20,11 @@
   <img alt="196 tests passing" src="https://img.shields.io/badge/tests-196%20passing-2f7550">
   <img alt="Face: Perxona Connect Kit" src="https://img.shields.io/badge/face-Perxona-e07a3f">
   <img alt="Voice, ears and music: ElevenLabs" src="https://img.shields.io/badge/voice-ElevenLabs-2b2620">
-  <img alt="Built at AI Tinkerers Tokyo, 28 Nov 2026" src="https://img.shields.io/badge/AI%20Tinkerers%20Tokyo-2026--11--28-FFC94A">
 </p>
 
-![The judge view: the Perxona chick on the tablet at the front door, and Mom's phone at work showing an alert with the kind of thing and the time, never the child's words](docs/img/judge-view.webp)
+![The demo view: the Perxona chick on the tablet at the front door, and Mom's phone at work showing an alert with the kind of thing and the time, never the child's words](docs/img/demo-view.webp)
 
-<p align="center"><sub>The judge view (<code>/demo</code>): the tablet at the door on the left, Mom's phone at work on the right. Real screenshot of the running app.</sub></p>
+<p align="center"><sub>The demo view (<code>/demo</code>): the tablet at the door on the left, Mom's phone at work on the right. Real screenshot of the running app.</sub></p>
 
 ## The problem
 
@@ -160,8 +159,8 @@ git clone https://github.com/praveensaharan/Garbanzo.git okaeri && cd okaeri
 
 | Page | What it is |
 |---|---|
-| [`/`](http://localhost:8200/) | The home page: what Okaeri is, for parents and judges |
-| [`/demo`](http://localhost:8200/demo) | **The judge view:** the tablet and Mom's phone side by side |
+| [`/`](http://localhost:8200/) | The home page: what Okaeri is, for parents |
+| [`/demo`](http://localhost:8200/demo) | **The demo view:** the tablet and Mom's phone side by side |
 | [`/tablet`](http://localhost:8200/tablet) | The tablet at the front door |
 | [`/parent`](http://localhost:8200/parent) | Mom's phone: alerts, summary, memory book, notes |
 
@@ -199,7 +198,7 @@ Llama-Garvit-1.0 is our LoRA on Meta's Llama Guard 3 1B, trained for content aim
 
 ```bash
 .venv/bin/modal deploy modal_apps/child_guard.py   # needs Modal secrets huggingface-secret and okaeri-guard
-OKAERI_GUARD_KEEPWARM=1 ./run.sh                     # demo day: keeps the L4 warm (about $0.80 an hour)
+OKAERI_GUARD_KEEPWARM=1 ./run.sh                     # keeps the L4 warm while you demo (about $0.80 an hour)
 .venv/bin/modal app stop okaeri-child-guard          # take it down
 ```
 
@@ -220,7 +219,7 @@ okaeri/          the server
   alerts.py      alerts built from flags only
   memory.py      SQLite: facts, stories, events, relay notes
   brain.py · voice.py · ears.py · music.py · guard.py · weather.py   one adapter per outside service
-web/             the tablet, the parent phone, the judge view and the home page (plain HTML and JS, no build step)
+web/             the tablet, the parent phone, the demo view and the home page (plain HTML and JS, no build step)
 modal_apps/      our child-safety model on Modal
 scripts/         end-to-end check, voice and guard evaluations, demo assets
 docs/            architecture and rules, pitch deck, screenshots
@@ -229,7 +228,6 @@ tests/           196 tests
 
 ## Credits
 
-- Built for the AI Tinkerers Tokyo × Perxona × ElevenLabs hackathon, 28 November 2026.
-- The voice handling follows the organiser's MIT-licensed Maker demo; the presenter loading follows the Apache-2.0 Perxona Connect Kit sample.
+- The voice handling follows the MIT-licensed Maker demo; the presenter loading follows the Apache-2.0 Perxona Connect Kit sample.
 - Icons: [Lucide](https://lucide.dev) (ISC). The exercise coach is the VRoid Studio sample model 千駄ヶ谷 篠 by VRoid Project (pixiv), whose licence allows use, modification and redistribution ([web/avatars/LICENSE.md](web/avatars/LICENSE.md)).
 - The demo family (Hana, 8, and her mum) is made up.

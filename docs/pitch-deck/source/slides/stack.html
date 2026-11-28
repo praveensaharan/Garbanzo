@@ -6,7 +6,7 @@
 <tr><td class="who">ElevenLabs eleven_v4</td><td class="job">The voice</td><td>Jessica, chosen by measuring candidates. Code picks the audio tags.</td></tr>
 <tr><td class="who">ElevenLabs Scribe v3</td><td class="job">The ears</td><td>1.3 s to transcribe a 7 s clip.</td></tr>
 <tr><td class="who">Microsoft Foundry gpt5mini</td><td class="job">The brain</td><td>Strict JSON schema. About 2 s a turn, 4 s to read a worksheet.</td></tr>
-<tr><td class="who">Modal, one L4</td><td class="job">Our guard</td><td>Llama-Garvit-1.0. Scales to zero, kept warm on demo day.</td></tr>
+<tr><td class="who">Modal, one L4</td><td class="job">Our guard</td><td>Llama-Garvit-1.0. Scales to zero, kept warm while in use.</td></tr>
 </table>
 <aside>Each service has exactly one job, behind one adapter in the code, so any of them can fail without taking the others down. Perxona is the face: the chick has sixty motions, and the emotion it shows is chosen by code from the thirteen it supports, so a worried child never gets a giggle. ElevenLabs is the voice and the ears. We picked the Jessica voice by generating the same lines with several voices and comparing them, and Scribe transcribes a seven-second clip in about 1.3 seconds. The brain is gpt5mini on Microsoft Foundry with a strict JSON schema. Our guard runs on a single L4 on Modal. If ElevenLabs is out of budget, the chick speaks with Perxona's own voice; if Scribe fails, the browser listens; if the brain fails, a fixed line keeps the turn safe.</aside>
 </section>
