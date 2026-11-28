@@ -113,7 +113,7 @@ def load(env_file: Path | None = None) -> Settings:
     return Settings(
         llm_provider=provider if provider in {"foundry", "meta", "gemini", "mock"} else "mock",
         meta_api_key=meta_key,
-        meta_model=_env("META_MODEL", "muse-spark-1.3"),
+        meta_model=_env("META_MODEL", "muse-spark-1.1"),
         meta_url=_env("META_RESPONSES_URL", "https://api.meta.ai/v1/responses"),
         meta_effort=_env("OKAERI_META_EFFORT", "minimal"),
         gemini_api_key=gemini_key,
