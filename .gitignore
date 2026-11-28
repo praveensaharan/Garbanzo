@@ -3,9 +3,9 @@ __pycache__/
 .pytest_cache/
 .hypothesis/
 .env
-data/*.db
-data/audio/
-data/voice_samples/
-data/e2e/
-data/usage.jsonl
-.hallmark/shots/
+# Everything the app writes: the SQLite database (and its -journal/-wal files), recorded audio, e2e screenshots and
+# the usage ledger. Nothing here belongs in git: the demo family is created in code (okaeri/seed.py).
+data/
+# The design tool's working files (not part of the product)
+.hallmark/
+.DS_Store

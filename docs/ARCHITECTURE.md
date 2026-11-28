@@ -133,7 +133,8 @@ Imports only point down: 0 (core) ← 1 (adapters, content) ← 2 (companion) �
 | **S15** | Homework is marked by code. The model transcribes the sheet and cheers; code works out each answer, marks it and writes the hint. No reply gives an answer away: the model never sees one, and `hint_leaks` checks its sentence (digits, かな and kanji numbers). Tested exhaustively for every two-digit problem |
 | **S18** | Exercise time: no image, landmark or video leaves the tablet, only one movement share per step. The camera is on only during the routine. The child can't fail: the cheer never says wrong, and effort is enough. Three sessions a day. The parent gets counts |
 | **S17** | Today's song never contains anything tied to a flag: facts from a turn that raised one (`flagged_facts`), facts with a red-flag word, and, on a day with an alert, every story. The lyrics pass both keys before any music call. One new song per child per day |
-| **S16** | The door watcher only notices movement, on the tablet. It cannot tell who came in, stores and sends nothing, and turns the camera off once someone comes in. A door arrival within 30 minutes of the last one is ignored |
+| **S16** | The door watcher only notices movement, on the tablet. It cannot tell who came in, stores and sends nothing, and turns the camera off once someone comes in. A door arrival within 30 minutes of the last one is ignored. **Because it can't tell who came in, its greeting is a plain 「おかえり！「ただいま」って いってくれる？」**: no name, no relay message, no open story, no model call, and the parent hears only "someone came in". The personal greeting and the "home" notice wait for the child's ただいま (spoken or the button). Until then every turn gets a fixed line without the model, but a red flag still alerts (`tests/test_practice.py`, including a property test that nothing personal is ever said before ただいま) |
+| **S19** | るすばん れんしゅう (home-alone practice, `practice.py`): the intercom, a stranger's phone call, locking the door. Every line is written in code and code marks every pick; the model is never asked. The child starts it, the chick says it's practice before the tablet's own chime, and the child can't fail (a wrong pick gets a reason and another try). The parent gets the outcome and the first pick ("First pick: open the door, worth going over tonight"), never words. Three a day. A real red flag during practice still alerts. Smoke and earthquakes are left out: "smoke" is a real urgent flag, and wrong fire advice is worse than none. The rules follow the police's (警視庁) and ALSOK's advice for children home alone |
 
 ## 7. Privacy
 
@@ -146,6 +147,7 @@ Imports only point down: 0 (core) ← 1 (adapters, content) ← 2 (companion) �
 | **P5** | The parent's voice notes | Stored on the device until delivered; playable only on the tablet |
 | **P6** | A homework photo | Sent to the LLM provider to be read, then dropped: never written to disk. The parent sees counts and the problems to practise |
 | **P7** | Door-watcher frames | Never leave the tablet's memory; a 64×48 grey copy, replaced five times a second |
+| **P8** | The weather at home (`weather.py`) | The server asks Open-Meteo for the home's city-level location every 20 minutes; nothing about the child is sent. The model may mention it; code uses it so the daily-limit goodbye never sends a child out into rain, a storm or heatstroke weather |
 
 ## 8. Testing
 

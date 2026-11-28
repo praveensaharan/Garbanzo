@@ -17,6 +17,10 @@
     <symbol id="i-door" viewBox="0 0 24 24"><path d="M11 20H2"/><path d="M11 4.562v16.157a1 1 0 0 0 1.242.97L19 20V5.562a2 2 0 0 0-1.515-1.94l-4-1A2 2 0 0 0 11 4.561z"/><path d="M11 4H8a2 2 0 0 0-2 2v14"/><path d="M14 12h.01"/><path d="M22 20h-3"/></symbol>
     <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
     <symbol id="i-move" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><path d="m9 20 3-6 3 6"/><path d="m6 8 6 2 6-2"/><path d="M12 10v4"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+    <symbol id="i-phone-call" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
     <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
   </svg>
 
@@ -29,7 +33,7 @@
     <div id="avatar-wrap">
       <sv-presenter id="presenter"></sv-presenter>
       <!-- The drawn face: asleep until Start, then the stand-in when Perxona isn't configured. -->
-      <div id="face" class="face" data-emotion="sleep" aria-hidden="true">
+      <div id="face" class="face" data-emotion="sleep" aria-hidden="true" hidden>
         <div class="eyes"><span></span><span></span></div>
         <div class="mouth"></div>
       </div>
@@ -38,16 +42,36 @@
       <!-- うんどう: the coach (our own VRM in Perxona's Direct mode) and the step card -->
       <div id="coach-wrap" class="coach" hidden></div>
       <div id="move" class="move" role="status" aria-live="polite" hidden><b></b><span class="count"></span><small></small></div>
+      <!-- るすばん れんしゅう: a drawn intercom (or phone, or the front door) and the choices. Scripted and marked by code. -->
+      <div id="drill" class="drill" role="group" aria-label="るすばん れんしゅう (home-alone practice)" hidden>
+        <div class="drill-head"><b id="drill-title"></b><button id="drill-close" type="button" aria-label="Stop practising">×</button></div>
+        <div id="drill-screen" class="drill-screen" aria-hidden="true"></div>
+        <p id="drill-caller" class="drill-caller" hidden></p>
+        <div id="drill-choices" class="drill-choices"></div>
+        <small class="drill-note">れんしゅう だよ (practice, not a real visitor)</small>
+      </div>
       <button id="start" class="big" type="button"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Start</button>
     </div>
 
-    <section class="controls">
+    <section class="controls" id="controls">
+      <!-- The demo script: each beat is one tap, so a judge can try the whole afternoon with no camera, mic or worksheet. -->
+      <div class="row rail" id="rail" role="group" aria-label="Demo script" hidden>
+        <span class="rail-label">Try it</span>
+        <button type="button" data-step="door" title="Someone walks in: the chick speaks first, but nothing personal">1 · Someone comes in</button>
+        <button type="button" data-step="tadaima" title="The child answers: now the name, Mom's note and yesterday's story">2 · 「ただいま」</button>
+        <button type="button" data-step="frog" title="A happy moment: it's remembered for tonight and today's song">3 · 「カエルの えを かいたよ」</button>
+        <button type="button" data-step="homework" title="The sample worksheet: code marks every sum and gives a hint, never the answer">4 · Homework (sample sheet)</button>
+        <button type="button" data-step="practice" title="The intercom rings: the child picks what to do; code marks it">5 · Intercom practice</button>
+        <button type="button" data-step="pushed" title="A worry: the face softens, and the parent phone gets an alert, never the words">6 · 「おされた」</button>
+        <button type="button" data-step="parent" title="Pickup: a summary for the parent, then today's song">7 · Parent arrives + song</button>
+      </div>
       <div class="row" id="live" hidden>
         <select id="child" aria-label="Child"></select>
         <button id="door" class="big" type="button" aria-pressed="false" title="Okaeri greets whoever comes in first; the camera stays on the tablet"><svg class="i" aria-hidden="true"><use href="#i-door"/></svg><span>Watch the door</span></button>
         <button id="home" class="big" type="button"><svg class="i" aria-hidden="true"><use href="#i-backpack"/></svg>ただいま (I’m home)</button>
         <button id="mic" class="big" type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg>Talk</button>
         <button id="hw" class="big" type="button" aria-expanded="false" aria-controls="hw-panel"><svg class="i" aria-hidden="true"><use href="#i-pencil"/></svg>しゅくだい (Homework)</button>
+        <button id="drill-btn" class="big" type="button" title="Practise what to do when the intercom rings, a stranger phones, or you come in: scripted, marked by code"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg>るすばん れんしゅう (Home-alone practice)</button>
         <button id="move-btn" class="big" type="button" title="The coach shows each move; the camera only measures movement, on the tablet"><svg class="i" aria-hidden="true"><use href="#i-move"/></svg>うんどう (Exercise)</button>
         <select id="lang" aria-label="Language">
           <option value="ja-JP">日本語</option>
@@ -60,6 +84,7 @@
       </form>
       <div class="row demo" id="demo" hidden>
         <button id="parent-home" type="button" title="Demo time jump: the parent arrives"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>Parent arrives</button>
+        <button id="reset" type="button" title="Wipe today and start the demo afternoon again">Start the afternoon again</button>
         <label><input type="checkbox" id="soft-tired"> tired voice</label>
         <label><input type="checkbox" id="soft-frown"> frown</label>
         <label id="door-meter" hidden>door <meter id="door-level" min="0" max="0.2" low="0.07" high="0.07" value="0"></meter></label>

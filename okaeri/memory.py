@@ -169,6 +169,12 @@ class Memory:
         return [dict(r) for r in rows]
 
     # events -----------------------------------------------------------------
+    def wipe(self) -> None:
+        """Delete everything (the demo's "start the afternoon again"; the caller re-seeds)."""
+        for table in ("events", "facts", "threads", "relay", "children"):
+            self.db.execute(f"DELETE FROM {table}")
+        self.db.commit()
+
     def log(self, child_id: str, kind: str, data: dict | None = None, now: datetime | None = None) -> None:
         self.db.execute(
             "INSERT INTO events (child_id, ts, kind, data) VALUES (?,?,?,?)",

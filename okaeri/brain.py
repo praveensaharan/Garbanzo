@@ -298,6 +298,10 @@ class MetaBrain(FoundryBrain):
     """
 
     name = "meta"
+    # Measured live on 2026-11-28: even at reasoning effort "minimal" the model's reasoning counts against
+    # max_output_tokens, so the recap (600) and the lyrics (800) came back "incomplete" every time and code's
+    # fallbacks were used. With 2000 both complete in about 3.5 s. A floor, so the turn's own budget still applies.
+    MIN_OUTPUT_TOKENS = 2000
 
     def __init__(self, api_key: str, model: str, url: str = META_URL, effort: str = "minimal", transport=None,
                  ledger=None):
@@ -323,7 +327,8 @@ class MetaBrain(FoundryBrain):
                 content = [{"type": "input_text", "text": p["text"]} if p["type"] == "text"
                            else {"type": "input_image", "image_url": p["image_url"]["url"]} for p in content]
             items.append({"role": m["role"], "content": content})
-        out = {"input": items, "max_output_tokens": body.get("max_completion_tokens", 1200)}
+        out = {"input": items,
+               "max_output_tokens": max(body.get("max_completion_tokens", 1200), MetaBrain.MIN_OUTPUT_TOKENS)}
         fmt = (body.get("response_format") or {}).get("json_schema")
         if fmt:
             out["text"] = {"format": {"type": "json_schema", "name": fmt["name"], "strict": fmt["strict"],

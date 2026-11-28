@@ -10,11 +10,14 @@ Order inside `turn`:
  7. alert (code): built from flags only, never the child's words → parent phone
 
 `arrive` can be started by the door watcher on the tablet (it greets first); code ignores a second door arrival
-within DOOR_COOLDOWN. `homework` has the model read a worksheet photo and code mark every answer (homework.py).
+within DOOR_COOLDOWN. Movement can't tell who came in, so a door greeting is a plain おかえり: the name, Mom's note,
+yesterday's story and the parent's "home" notice wait until the child answers ただいま (rule S16). `homework` has the model read a worksheet photo and code mark every answer (homework.py).
 `exercise_start` / `exercise_done` run うんどう: a coach shows each move, the tablet measures movement on the device,
 and code scores it (moves.py, rule S18).
 `song_lyrics` writes today's song at pickup: code picks the facts, the model writes four lines, both keys check them
 (song.py, rule S17); `record_song` keeps it so it is made once a day and replayed after that.
+`practice_start` / `practice_answer` run るすばん れんしゅう: scripted role-plays of the intercom, a phone call and the
+lock; code marks every pick and the parent gets the outcome (practice.py, rule S19).
 """
 
 from __future__ import annotations
@@ -28,6 +31,7 @@ from typing import Callable
 
 from . import homework as hw
 from . import moves
+from . import practice as drill
 from . import prompts
 from . import song
 from .alerts import build_alert
@@ -35,7 +39,7 @@ from .brain import Brain, TurnOut
 from .director import Direction, decide
 from .guard_policy import Verdict
 from .memory import FACT_KINDS, IllegalTransition, Memory
-from .safety import Flag, Severity, check, escalate, reply_is_safe, severity_of
+from .safety import Flag, Severity, check, escalate, normalize, reply_is_safe, severity_of
 
 log = logging.getLogger("okaeri")
 
@@ -62,8 +66,14 @@ _HW_UNREADABLE = "うまく よめなかったよ。あかるいところで、�
 _HW_NOT_SUMS = "いまは、けいさんの しゅくだいだけ みられるよ。ほかの しゅくだいは、{parent}と いっしょに みてね。"
 _HW_ENOUGH = "きょうは もう たくさん みたね！のこりは {parent}と いっしょに みよう。"
 _WRAP_UP = "きょうは、いっぱいおはなししたね！そとであそぶか、ほんをよんでこよう。またあとでね！"
+_WRAP_UP_INDOORS = "きょうは、いっぱいおはなししたね！そとは {weather}から、おうちで ほんを よもう。またあとでね！"
+_WEEKDAYS = ("げつようび", "かようび", "すいようび", "もくようび", "きんようび", "どようび", "にちようび")
 _TELLS_PARENT = re.compile(r"(つたえ|しらせ|伝え|知らせ|いうね|いうよ|言うね|言うよ|はなすね|話すね|tell|let .* know)")
 _TIME = re.compile(r"\b([01]?\d|2[0-3]):[0-5]\d\b")
+# The door watcher sees movement, not who: until the child answers, Okaeri says nothing personal (S16).
+_DOOR_HELLO = "おかえり！「ただいま」って いってくれる？"
+_SAY_TADAIMA = "まずは「ただいま」って いってね。それから おはなし しよう！"
+_TADAIMA = re.compile(r"(ただいま|i'?m home|tadaima)")
 # Plain words for the parent recap (the model never sees internal category names).
 ALERT_LABELS = {
     "stranger": "mentioned a stranger", "fire_smoke": "mentioned fire or smoke", "bleeding": "mentioned bleeding",
@@ -86,6 +96,8 @@ class TurnResult:
     relay: list[dict] = field(default_factory=list)
     ended: bool = False
     homework: dict | None = None     # the marks for the tablet (never the answers)
+    practice: dict | None = None     # るすばん れんしゅう: {"done", "correct"}
+    await_tadaima: bool = False      # a door greeting: nothing personal until the child answers ただいま
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -101,6 +113,7 @@ class Companion:
         notify: Callable[[dict], None] | None = None,
         clock: Callable[[], datetime] = datetime.now,
         guard=None,
+        weather: Callable[[], dict | None] | None = None,
     ):
         self.memory = memory
         self.brain = brain
@@ -109,19 +122,29 @@ class Companion:
         self.notify = notify or (lambda msg: None)
         self.clock = clock
         self.guard = guard  # our fine-tuned child guard (key 2), or None
+        self.weather = weather or (lambda: None)   # the weather at home now (weather.py), never blocks
         # Today's conversation lives only in RAM, never in the database.
         self._history: dict[str, deque] = {}
         self._severity: dict[str, Severity] = {}
+        self._practice: dict[str, dict] = {}   # the practice in progress per child: scenario, first pick, tries
 
     # ------------------------------------------------------------------ public
     def arrive(self, child_id: str, trigger: str = "button") -> TurnResult | None:
-        """Greet the child. trigger="door" comes from the tablet's door watcher and is ignored (None) when the
-        child already arrived within DOOR_COOLDOWN; a press of ただいま always greets."""
+        """Greet the child. trigger="door" comes from the tablet's door watcher and is ignored (None) when someone
+        arrived within DOOR_COOLDOWN; a press of ただいま ("button") or a spoken one ("voice") always greets.
+
+        The door watcher only sees movement: it can't tell the child from a visitor, a repair worker or an intruder.
+        So a door arrival gets a plain おかえり with no name, no relay, no open thread, and the parent hears only
+        "someone came in". The personal greeting and the "home" notice wait for the child's ただいま (S16)."""
         child = self._child(child_id)
         now = self.clock()
-        trigger = "door" if trigger == "door" else "button"
-        if trigger == "door" and self._arrived_within(child_id, now, DOOR_COOLDOWN):
-            return None
+        trigger = trigger if trigger in {"door", "voice"} else "button"
+        if trigger == "door":
+            if self._arrived_within(child_id, now, DOOR_COOLDOWN):
+                return None
+            self.memory.log(child_id, "door", now=now)
+            self.notify({"type": "door", "child_id": child_id, "at": now.strftime("%H:%M")})
+            return self._result(_DOOR_HELLO, decide("joy", "high", Severity.NONE), "template", await_tadaima=True)
         self._history[child_id] = deque(maxlen=12)
         self._severity[child_id] = Severity.NONE
         relay = self.memory.pending_relay(child_id)
@@ -152,11 +175,19 @@ class Companion:
         now = self.clock()
         day = now.date().isoformat()
         text = (text or "").strip()
+        # 0. someone came in at the door but hasn't said ただいま: nothing personal, and the model isn't asked (S16).
+        #    A red flag still goes through the rules below and still alerts the parent.
+        pending = self._door_pending(child_id, day)
+        if pending and not check(text):
+            if _TADAIMA.search(normalize(text)):
+                return self.arrive(child_id, "voice")
+            return self._result(_SAY_TADAIMA, decide("curiosity", "neutral", Severity.NONE), "template",
+                                await_tadaima=True)
 
         # 1. daily cap
         if self.memory.count_events(child_id, day, "turn") >= self.daily_turns:
             self.memory.log(child_id, "time_cap", now=now)
-            return self._result(_WRAP_UP, decide("joy", "neutral", Severity.NONE), "cap", ended=True)
+            return self._result(self._wrap_up(), decide("joy", "neutral", Severity.NONE), "cap", ended=True)
 
         # 2. red flags (code)
         flags = check(text)
@@ -165,8 +196,8 @@ class Companion:
         self.memory.log(child_id, "turn", {"flags": [f.category for f in flags]}, now=now)
         self._remember(child_id, "child", text)
 
-        # 3. reply: template for urgent, otherwise the brain proposes
-        if sev == Severity.URGENT:
+        # 3. reply: template for urgent (or before ただいま), otherwise the brain proposes
+        if sev == Severity.URGENT or pending:
             out, source = TurnOut(reply=self._template(flags, child.parent_name)), "template"
         else:
             context = self._context(child_id)
@@ -342,6 +373,57 @@ class Companion:
         return self._result(reply, decide("joy" if moved == len(results) else "admiration", "high", Severity.NONE),
                             "template")
 
+    def practice_start(self, child_id: str, scenario_id: str | None = None) -> dict | None:
+        """Start a るすばん れんしゅう (S19): the scripted intro and cue, and the choices. None after drill.PER_DAY
+        practices today, or when every scenario is done. The model is never asked."""
+        child = self._child(child_id)
+        now = self.clock()
+        done = [e["data"].get("scenario") for e in self.memory.events_on(child_id, now.date().isoformat())
+                if e["kind"] == "practice"]
+        if len(done) >= drill.PER_DAY:
+            return None
+        sid = drill.next_scenario(set(done), scenario_id)
+        if sid is None:
+            return None
+        sc = drill.SCENARIOS[sid]
+        self._practice[child_id] = {"scenario": sid, "first": None, "tries": 0}
+        self._remember(child_id, "okaeri", f"(るすばん れんしゅう: {sc.title})")
+        return {
+            "scenario": sid, "title": sc.title, "sound": sc.sound, "caller": sc.caller,
+            "intro": self._result(drill.INTRO, decide("excitement", "high", Severity.NONE), "template").to_dict(),
+            "cue": self._result(sc.cue, decide("surprise", "neutral", Severity.NONE), "template").to_dict(),
+            "choices": [{"id": c.id, "label": c.label} for c in sc.choices],
+            "parent": child.parent_name,
+        }
+
+    def practice_answer(self, child_id: str, scenario_id: str, choice_id: str) -> TurnResult:
+        """Code marks the pick. A wrong pick gets a reason and another try; the right one ends the practice, logs it,
+        adds a happy fact for today's song, and tells the parent the outcome and the first pick (never words)."""
+        child = self._child(child_id)
+        now = self.clock()
+        state = self._practice.get(child_id)
+        if not state or state["scenario"] != scenario_id:
+            raise drill.NotStarted(scenario_id)
+        sc = drill.SCENARIOS[scenario_id]
+        choice = sc.choice(choice_id)          # ValueError for a choice that isn't on the card
+        state["tries"] += 1
+        state["first"] = state["first"] or choice.id
+        reply = drill.answer_reply(choice, child.parent_name)
+        self._remember(child_id, "okaeri", reply)
+        if not choice.correct:
+            return self._result(reply, decide("caring", "neutral", Severity.NONE), "template",
+                                practice={"done": False, "correct": False, "choice": choice.id})
+        del self._practice[child_id]
+        first = sc.choice(state["first"])
+        self.memory.log(child_id, "practice", {"scenario": sc.id, "tries": state["tries"], "first": first.id,
+                                                "first_ok": first.correct}, now=now)
+        self.memory.add_fact(child_id, "win", sc.win_fact, now)
+        self.notify({"type": "practice", "child_id": child_id, "name": child.name_en, "at": now.strftime("%H:%M"),
+                     "scenario": sc.id, "title": sc.title_en, "first_ok": first.correct, "tries": state["tries"],
+                     "line": drill.parent_line(child.name_en, sc, first, state["tries"])})
+        return self._result(reply, decide("admiration", "high", Severity.NONE), "template",
+                            practice={"done": True, "correct": True, "choice": choice.id})
+
     def todays_song(self, child_id: str) -> dict | None:
         events = self.memory.events_on(child_id, self.clock().date().isoformat())
         return next((e["data"] for e in reversed(events) if e["kind"] == "song"), None)
@@ -358,12 +440,20 @@ class Companion:
 
     # ----------------------------------------------------------------- helpers
     def _arrived_within(self, child_id: str, now: datetime, window: timedelta) -> bool:
+        """True when the child arrived, or the door watcher greeted someone, within `window`."""
         for e in reversed(self.memory.events_on(child_id, now.date().isoformat())):
-            if e["kind"] == "arrive":
+            if e["kind"] in {"arrive", "door"}:
                 try:
                     return now - datetime.fromisoformat(e["ts"]) < window
                 except (TypeError, ValueError):
                     return True
+        return False
+
+    def _door_pending(self, child_id: str, day: str) -> bool:
+        """True when the door watcher greeted someone today and nobody has said ただいま since."""
+        for e in reversed(self.memory.events_on(child_id, day)):
+            if e["kind"] in {"arrive", "door"}:
+                return e["kind"] == "door"
         return False
 
     def _guard_blocks(self, child_id: str, child, out: TurnOut, reply: str, now: datetime) -> bool:
@@ -408,13 +498,49 @@ class Companion:
         ctx = {
             "child": {"name": child.name, "age": child.age, "parent_name": child.parent_name},
             "now": now.strftime("%H:%M"),
+            "weekday": _WEEKDAYS[now.weekday()],
             "facts": [{"kind": f["kind"], "text": f["text"]} for f in self.memory.facts(child_id)],
             "open_threads": self.memory.threads(child_id),
             "recent": list(self._history.get(child_id, [])),
         }
         if event:
             ctx["event"] = event
+        weather = self.weather()
+        if weather:   # the real weather at home: the model may mention it; code decides what it changes (_wrap_up)
+            ctx["weather"] = {k: weather[k] for k in ("now", "temp_c", "feels_c", "kind") if k in weather}
         return ctx
+
+    def _wrap_up(self) -> str:
+        """The daily-limit goodbye. It never sends a child out into rain, a storm or heatstroke weather."""
+        weather = self.weather() or {}
+        kind = weather.get("kind")
+        if kind == "hot":
+            word = "とても あつい"
+        elif kind == "cold":
+            word = "とても さむい"
+        elif kind in {"wet", "storm"}:
+            word = f"{(weather.get('now') or 'あめ').split()[0]}だ"
+        else:
+            return _WRAP_UP
+        return _WRAP_UP_INDOORS.format(weather=word)
+
+    def scripted_lines(self, child_id: str) -> list[tuple[str, str]]:
+        """Every line code itself says to this child, with the audio tag the director gives it: voiced ahead of time
+        at startup (app.py), so the door greeting and the practice play without waiting for the voice."""
+        child = self._child(child_id)
+        tag = lambda emotion: decide(emotion, "neutral", Severity.NONE).audio_tag  # noqa: E731
+        lines = [(_DOOR_HELLO, tag("joy")), (_SAY_TADAIMA, tag("curiosity")), (drill.INTRO, tag("excitement"))]
+        for sc in drill.SCENARIOS.values():
+            lines.append((sc.cue, tag("surprise")))
+            for c in sc.choices:
+                lines.append((drill.answer_reply(c, child.parent_name), tag("admiration" if c.correct else "caring")))
+        return lines
+
+    def reset_demo(self) -> None:
+        """Forget today's conversation state (the database is wiped and re-seeded by the caller)."""
+        self._history.clear()
+        self._severity.clear()
+        self._practice.clear()
 
     def _apply_memory(self, child_id: str, out: TurnOut, now: datetime) -> list[int]:
         """Apply the model's proposed memory changes that code allows; returns the ids of the facts written."""
@@ -450,7 +576,12 @@ class Companion:
         resolved = [t["topic"] for t in self.memory.threads(child_id, ("resolved",)) if t["updated_at"][:10] == day]
         wins = [f["text"] for f in self.memory.facts(child_id, 50) if f["kind"] in {"win", "event"} and f["updated_at"][:10] == day]
         homework = next(({"at": e["ts"][11:16], **e["data"]} for e in reversed(events) if e["kind"] == "homework"), None)
-        times = [t for t in [arrived, *[a["at"] for a in alerts], homework and homework["at"]] if t]
+        practised = [
+            {"at": e["ts"][11:16], "what": drill.SCENARIOS[e["data"]["scenario"]].title_en,
+             "go_over": not e["data"].get("first_ok", True)}
+            for e in events if e["kind"] == "practice" and e["data"].get("scenario") in drill.SCENARIOS
+        ]
+        times = [t for t in [arrived, *[a["at"] for a in alerts], homework and homework["at"], *[p["at"] for p in practised]] if t]
         return {
             "child": self._child(child_id).name_en,
             "arrived_at": arrived,
@@ -459,6 +590,7 @@ class Companion:
             "wins_today": wins,
             "ask_about": ask_about[-1] if ask_about else None,
             "homework": homework,
+            "practised": practised,
             "turns": sum(1 for e in events if e["kind"] == "turn"),
             "times": times,
         }
@@ -472,6 +604,10 @@ class Companion:
             parts.append(f"At {a['at']} {name} {a['label']}.")
         if facts.get("homework"):
             parts.append(f"Homework at {facts['homework']['at']}: {Companion._homework_words(facts['homework'])}.")
+        if facts.get("practised"):
+            what = ", ".join(p["what"] for p in facts["practised"])
+            again = [p["what"] for p in facts["practised"] if p["go_over"]]
+            parts.append(f"Home-alone practice: {what}." + (f" Worth going over: {', '.join(again)}." if again else ""))
         if facts["resolved_today"]:
             parts.append(f"Sorted out today: {facts['resolved_today'][0]}.")
         if facts["ask_about"]:

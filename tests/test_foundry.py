@@ -81,6 +81,11 @@ def test_meta_sends_responses_format_and_parses_output():
     parts = json.loads(seen[1].content)["input"][1]["content"]
     assert parts[0]["type"] == "input_text" and parts[1]["type"] == "input_image"
     assert parts[1]["image_url"].startswith("data:image/jpeg;base64,")
+    try:  # the recap asks for 600 tokens, but Meta's reasoning needs more room (measured 2026-11-28)
+        brain.recap("system", {"child": "Hana"})
+    except Exception:
+        pass
+    assert json.loads(seen[-1].content)["max_output_tokens"] >= MetaBrain.MIN_OUTPUT_TOKENS
 
 
 def test_meta_refuses_contributor_models_and_incomplete_replies():

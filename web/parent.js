@@ -6,6 +6,7 @@ const $ = (s) => document.querySelector(s);
 const CHILD = new URLSearchParams(location.search).get("child") || "hana";
 
 function card(msg) {
+  if (msg.type === "reset") { $("#feed").replaceChildren(); loadMemory().catch(() => {}); return; }   // the demo started again
   const li = document.createElement("li");
   li.className = `card ${msg.type} ${msg.severity || ""}`;
   const title = {
@@ -15,10 +16,14 @@ function card(msg) {
     recap: "Pickup summary",
     song: "Today's song",
     exercise: "Exercise time",
+    practice: "Home-alone practice",
+    door: "Someone came in",
   }[msg.type] || msg.type;
   const body = {
     alert: () => msg.message,
-    arrived: () => `${msg.name} got home at ${msg.at}.${msg.trigger === "door" ? " Okaeri said おかえり at the door." : ""}`,
+    arrived: () => `${msg.name} got home at ${msg.at}.${msg.trigger === "voice" ? " They answered ただいま at the door." : ""}`,
+    door: () => "The door watcher saw movement. Okaeri said a plain おかえり and is waiting for ただいま before it says anything personal.",
+    practice: () => msg.line,
     homework: () => homeworkLine(msg),
     recap: () => msg.recap,
     song: () => SONG_KIND[msg.kind] || "",

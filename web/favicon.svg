@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Okaeri">
+  <defs><clipPath id="sq"><rect width="64" height="64" rx="16"/></clipPath></defs>
+  <g clip-path="url(#sq)">
+    <rect width="64" height="64" fill="#FFC94A"/>
+    <path d="M11 64V32a21 21 0 0 1 42 0v32z" fill="#E07A3F"/>
+    <g fill="#E5484D"><circle cx="27.5" cy="17" r="3.6"/><circle cx="32.5" cy="14" r="4.2"/><circle cx="37.5" cy="17" r="3.6"/></g>
+    <ellipse cx="32" cy="38" rx="18.5" ry="17.5" fill="#FFFFFF"/>
+    <circle cx="24.8" cy="36" r="3.3" fill="#2B2620"/><circle cx="39.2" cy="36" r="3.3" fill="#2B2620"/>
+    <circle cx="25.9" cy="34.8" r="1.1" fill="#FFFFFF"/><circle cx="40.3" cy="34.8" r="1.1" fill="#FFFFFF"/>
+    <path d="M27.8 42.2h8.4l-4.2 4.8z" fill="#F5A524" stroke="#C9741A" stroke-width="1" stroke-linejoin="round"/>
+    <ellipse cx="19.8" cy="42.6" rx="2.9" ry="1.9" fill="#F7A8A0"/><ellipse cx="44.2" cy="42.6" rx="2.9" ry="1.9" fill="#F7A8A0"/>
+  </g>
+</svg>

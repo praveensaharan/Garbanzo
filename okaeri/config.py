@@ -72,6 +72,8 @@ class Settings:
     rate_voice: int
     rate_parent: int
     passcode: str              # the family passcode (rule A10); empty = only this computer may use the API
+    home_lat: float = 35.68    # the home's rough location, for the weather only (city level; Tokyo by default)
+    home_lon: float = 139.76
 
     @property
     def perxona_ready(self) -> bool:
@@ -155,4 +157,6 @@ def load(env_file: Path | None = None) -> Settings:
         rate_voice=int(_env("OKAERI_RATE_VOICE", "40") or 40),
         rate_parent=int(_env("OKAERI_RATE_PARENT", "30") or 30),
         passcode=_env("OKAERI_PASSCODE"),
+        home_lat=float(_env("OKAERI_HOME_LAT", "35.68") or 35.68),
+        home_lon=float(_env("OKAERI_HOME_LON", "139.76") or 139.76),
     )

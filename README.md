@@ -1,9 +1,10 @@
 # おかえり Okaeri
 
 **A companion at the front door for the after-school hours.** When the child comes home, Okaeri:
-- notices someone come in and speaks first (movement only, on the tablet: no face recognition);
+- notices someone come in and speaks first (movement only, on the tablet: no face recognition), with a plain おかえり: nothing personal until the child answers ただいま, because movement can't tell a child from a stranger;
 - greets them by name, picking up yesterday's unfinished story;
 - checks sums homework from a photo: the model reads the sheet, code works out every answer and gives a hint, never the answer;
+- practises 留守番 (home alone): the intercom rings, a stranger phones, lock the door. Scripted and marked by code; the parent sees the first pick, so they know what to go over;
 - passes on Mom's message;
 - tells a parent when something is wrong: an alert, never a transcript;
 - when the parent gets home, says what to ask about.
@@ -24,12 +25,14 @@ child speaks ──► Scribe (STT) ──► red flags (code) ──► brain p
 | Part | Today | Fallback |
 |---|---|---|
 | **Face** | Perxona Connect Kit, the chick mascot, 57 motions (50 talking, 4 idle, 3 listening), 13 code-chosen emotions, on a transparent scene over a hand-drawn 玄関 (`web/genkan.svg`). Gestures follow the words (Perxona's Motion Director reads the line being spoken). **Face moments** code adds: on a concern the camera moves in and the face softens *before* it answers; it looks down at the worksheet while reading it and up while thinking; it sings with its whole body | A drawn face |
-| **うんどう (exercise time)** | A coach shows three moves (のびのび, よこまげ, おかえりダンス, or ひざまげ, あしぶみ, ダンス) and the child copies them. The coach is our own VRM avatar in Perxona's **Direct mode** (three.js engine), performing VRMA clips written by `scripts/make_moves.py`. Code times the counting voice to the beat. The tablet's camera only measures how much moved, on the device, and sends one number per step; code decides, the child can't fail, and the parent gets counts. The dance becomes a fact for today's song (`okaeri/moves.py`) | Without Perxona: the step card and the counting voice |
+| **うんどう (exercise time)**, off unless `?exercise=1` (one face on the tablet: the chick) | A coach shows three moves (のびのび, よこまげ, おかえりダンス, or ひざまげ, あしぶみ, ダンス) and the child copies them. The coach is our own VRM avatar in Perxona's **Direct mode** (three.js engine), performing VRMA clips written by `scripts/make_moves.py`. Code times the counting voice to the beat. The tablet's camera only measures how much moved, on the device, and sends one number per step; code decides, the child can't fail, and the parent gets counts. The dance becomes a fact for today's song (`okaeri/moves.py`) | Without Perxona: the step card and the counting voice |
 | **Voice** | ElevenLabs `eleven_v4`, voice "Jessica" (chosen by measurement, see `scripts/pick_voice.py`). Audio tags are chosen by code | Perxona's built-in voice, then the browser's |
 | **Ears** | ElevenLabs Scribe v3: one utterance per turn, ends on silence, about 1.3 s to transcribe | The browser's speech recognition, or type |
 | **Brain** | Microsoft Foundry GPT (`gpt5mini`), strict JSON schema, about 2 s per turn | Gemini, or the rule-based mock (no keys needed) |
 | **Our own model** | **Llama-Garvit-1.0** (our LoRA on Llama Guard 3 1B) on Modal checks every ordinary reply in Japanese and its English gloss, in one request, about 0.25 s warm. `scripts/eval_guard.py --compare` (17 Japanese replies, 2026-11-27): the Japanese alone caught 3/10 unsafe with 0/7 false alarms, the English gloss 8/10 with 3/7. It reads both because the gloss is written by the model being checked. It only softens replies and never alerts | Code rules alone (they never switch off) |
-| **Speaks first** | `web/door.js`: a 64×48 grey copy of the camera frame, compared in memory five times a second; the camera turns off once someone comes in. Code ignores a second door arrival within 30 minutes | The ただいま button |
+| **Speaks first** | `web/door.js`: a 64×48 grey copy of the camera frame, compared in memory five times a second; the camera turns off once someone comes in. Code ignores a second door arrival within 30 minutes. The door greeting is a plain おかえり: the name, Mom's note and yesterday's story wait for the child's ただいま (rule S16) | The ただいま button |
+| **るすばん れんしゅう** | The intercom (ピンポーン), a stranger's phone call, the lock. The chick plays the scene beside a drawn intercom, the child taps what to do, code marks it (`okaeri/practice.py`, rule S19). Why these: parents' top worries are the key, locking up and a stranger learning the child is alone (41.3%, Nature survey, June 2026). Every line is voiced at startup, so it plays without waiting | — |
+| **Context** | The weather at home (Open-Meteo, city level, every 20 min) and the day of the week go into the model's context: 「あめ、ぬれなかった？」, 「もくようびは ピアノの日だね」. Code uses the weather too: no "go and play outside" in the rain | Left out when there's no reading |
 | **Homework check** | Foundry GPT reads the worksheet photo (about 4 s); `okaeri/homework.py` works out every answer with exact fractions, marks each problem, and writes the hint. The model only cheers and never sees an answer. The photo is not stored | "I couldn't read it, try a brighter photo" |
 | **Today's song** | At pickup, while the recap is spoken: code picks today's happy facts (never anything tied to an alert), the model writes four lines, both safety keys check them, then **Eleven Music `music_v2_5`** sings exactly those lines from a composition plan (`okaeri/song.py`, `okaeri/music.py`). The tablet shows the words with English under each line; the parent phone keeps the recording. One song a day; credits per song are measured and written to the ledger | The v4 voice sings the lines (`[sings]`) on a free key, then the avatar says them |
 | **Parent phone** | Live alerts (category and time only), an arrival notice, homework counts and what to practise, a pickup summary, voice notes, an editable memory book | — |
@@ -51,7 +54,7 @@ cd ~/hackathons/okaeri
 
 **Today's song** plays after **Parent arrives**. `?song=audio` on the tablet plays it through an `<audio>` element with joyful motions instead of the avatar's lip-sync, in case lip-sync on singing looks wrong.
 
-Use Chrome. Press **Start**, wait for "Avatar ready", then **Watch the door** and walk into the camera's view (or press **ただいま**). Talk with **Talk** or type as the child. **しゅくだい** opens the homework check: hold a sums worksheet up to the camera and press とる, or use the sample sheet (`web/img/sample-worksheet.jpg`, drawn by `scripts/make_worksheet.py`).
+Use Chrome. Press **Start**. The Perxona chick is always the face: it loads with retries (about 6 s), and nothing falls back to a drawn face or the browser's voice. **Try it** runs the demo one tap per beat, with no camera, microphone or worksheet: someone comes in, ただいま, the frog drawing, homework (the sample sheet), intercom practice, 「おされた」, parent arrives and today's song. **Start the afternoon again** wipes the day, so each judge gets a fresh afternoon. Or by hand: wait for "Avatar ready", then **Watch the door** and walk into the camera's view (or press **ただいま**). Talk with **Talk** or type as the child. **しゅくだい** opens the homework check: hold a sums worksheet up to the camera and press とる, or use the sample sheet (`web/img/sample-worksheet.jpg`, drawn by `scripts/make_worksheet.py`).
 
 The camera needs a secure page: `localhost`, or https once deployed. `?door=0.04` makes the door watcher more sensitive (the default share of moving pixels is 0.07).
 
@@ -68,7 +71,7 @@ The camera needs a secure page: `localhost`, or https once deployed. `?door=0.04
 ## Test it
 
 ```bash
-.venv/bin/python -m pytest -q             # 167 tests, no network: unit, property-based, layers, API
+.venv/bin/python -m pytest -q             # 193 tests, no network: unit, property-based, layers, API
 .venv/bin/python scripts/e2e_browser.py   # real browser + real keys, against a running server
 ```
 

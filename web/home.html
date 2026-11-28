@@ -3,196 +3,597 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Okaeri: a hello at the door after school</title>
-  <meta name="description" content="Okaeri is a companion on a tablet by the front door. It greets your child, remembers their day, and tells you what matters, never what they said.">
+  <title>Okaeri: someone to come home to after school</title>
+  <meta name="description" content="Okaeri is a little chick on the tablet by your front door. It welcomes your child home, remembers their day, checks their sums, and tells you what matters, never their words.">
+  <meta name="theme-color" content="#FFC94A">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/static/icons/icon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
   <link rel="stylesheet" href="/static/home.css">
+  <link rel="preload" as="image" href="/static/img/chick/chick-wave.webp">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/static/vendor/three/three.module.js",
+        "three/addons/": "/static/vendor/three/addons/",
+        "@pixiv/three-vrm": "/static/vendor/three-vrm/three-vrm.module.min.js",
+        "@pixiv/three-vrm-animation": "/static/vendor/three-vrm/three-vrm-animation.module.min.js"
+      }
+    }
+  </script>
   <script>document.documentElement.classList.add("js");</script>
+  <script type="module" src="/static/home.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
-  <header class="slab">
-    <div class="container">
-      <a class="wordmark" href="/" aria-label="Okaeri, home">おかえり<span>Okaeri</span></a>
-      <nav aria-label="Demo">
-        <a href="/parent">Parent phone</a>
-        <a href="/tablet">Tablet demo</a>
+  <!-- Shapes and icons. Icons: Lucide (ISC licence). -->
+  <svg class="defs" aria-hidden="true" focusable="false">
+    <defs>
+      <clipPath id="arch" clipPathUnits="objectBoundingBox"><path d="M0 1V.42C0 .19.22 0 .5 0S1 .19 1 .42V1Z"/></clipPath>
+      <clipPath id="blob-a" clipPathUnits="objectBoundingBox"><path d="M.52.02C.74.0.95.13.98.38c.04.27-.07.52-.3.6C.45 1.06.16.98.06.76-.04.55.02.28.18.13.28.05.4.03.52.02Z"/></clipPath>
+      <clipPath id="blob-b" clipPathUnits="objectBoundingBox"><path d="M.45.03C.7-.02.96.15.99.42c.03.3-.17.55-.44.57C.27 1.01.03.83.01.57-.01.3.2.07.45.03Z"/></clipPath>
+    </defs>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+    <symbol id="i-camera-off" viewBox="0 0 24 24"><path d="M14.564 14.558a3 3 0 1 1-4.122-4.121"/><path d="m2 2 20 20"/><path d="M20 20H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 .819-.175"/><path d="M9.695 4.024A2 2 0 0 1 10.004 4h3.993a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v7.344"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+    <symbol id="i-move" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><path d="m9 20 3-6 3 6"/><path d="m6 8 6 2 6-2"/><path d="M12 10v4"/></symbol>
+    <symbol id="i-door" viewBox="0 0 24 24"><path d="M11 20H2"/><path d="M11 4.562v16.157a1 1 0 0 0 1.242.97L19 20V5.562a2 2 0 0 0-1.515-1.94l-4-1A2 2 0 0 0 11 4.561z"/><path d="M11 4H8a2 2 0 0 0-2 2v14"/><path d="M14 12h.01"/><path d="M22 20h-3"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></symbol>
+    <symbol id="i-ear" viewBox="0 0 24 24"><path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"/><path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"/></symbol>
+    <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></symbol>
+    <!-- The mini chick: the face from the app icon. Its eyes (.eye) follow the pointer and blink. -->
+    <symbol id="chick-face" viewBox="0 0 64 64">
+      <g fill="#E5484D"><circle cx="27.5" cy="13" r="4.2"/><circle cx="32.5" cy="9.5" r="5"/><circle cx="37.5" cy="13" r="4.2"/></g>
+      <ellipse cx="32" cy="35" rx="24" ry="22.5" fill="#fff" stroke="#2B2620" stroke-width="2.4"/>
+      <path d="M27.4 39.8h9.2l-4.6 5.3z" fill="#F5A524" stroke="#C9741A" stroke-width="1.1" stroke-linejoin="round"/>
+      <ellipse cx="17.5" cy="40.5" rx="3.6" ry="2.3" fill="#F7A8A0"/><ellipse cx="46.5" cy="40.5" rx="3.6" ry="2.3" fill="#F7A8A0"/>
+    </symbol>
+  </svg>
+
+  <header class="top" id="top" data-theme="day">
+    <div class="wrap top-in">
+      <a class="mark" href="/" aria-label="Okaeri, home">
+        <span class="mini" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#chick-face"/><g class="eyes"><circle class="eye" cx="24.5" cy="32" r="3.6"/><circle class="eye" cx="39.5" cy="32" r="3.6"/></g></svg></span>
+        <span class="mark-ja" lang="ja">おかえり</span><span class="mark-en">Okaeri</span>
+      </a>
+      <nav class="top-nav" aria-label="Sections">
+        <a href="#feelings">The chick</a>
+        <a href="#afternoon">The afternoon</a>
+        <a href="#undou" lang="ja">うんどう</a>
+        <a href="#safety">Safety</a>
+        <a href="#how">How it works</a>
       </nav>
+      <div class="top-end">
+        <span class="clock" aria-label="Time in the story"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span id="clock">15:40</span></span>
+        <a class="btn btn--sun btn--sm" href="/tablet">Try the tablet</a>
+      </div>
     </div>
   </header>
 
   <main id="main">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="container">
+
+    <!-- ───────────────────────── Hero · 15:40 ───────────────────────── -->
+    <section class="hero" data-time="15:40" data-theme="day" aria-labelledby="hero-title">
+      <span class="bg-kana" aria-hidden="true" lang="ja">おかえり</span>
+      <div class="wrap hero-in">
         <div class="hero-text">
-          <h1 id="hero-title">Who says <span class="word" lang="ja">おかえり</span> when you’re at work?</h1>
-          <p class="lead">Okaeri greets your child and tells you what matters, never their words.</p>
+          <a class="badge" href="#how"><span class="dot"></span>Live demo<span class="sep" aria-hidden="true"></span>Perxona face · ElevenLabs voice<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <h1 id="hero-title" class="display" data-split>Who says <span class="ja-hi" lang="ja">おかえり</span> <span class="soft">when you’re <span class="rot" data-words="at work?|on the train?|in a meeting?|at the shop?"><span class="rot-w">at work?</span></span></span></h1>
+          <p class="lead">Okaeri is a little chick on the tablet by your front door. It welcomes your child home, remembers their day, checks their sums, and tells you what matters, <b>never their words</b>.</p>
           <div class="actions">
-            <a class="btn" href="/tablet">Open the tablet demo</a>
-            <a class="btn btn--quiet" href="/parent">Open the parent phone</a>
+            <a class="btn btn--sun" href="/tablet">Try the tablet<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="btn btn--ghost" href="/parent"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>Open the parent phone</a>
           </div>
+          <ul class="hero-proof">
+            <li><svg class="i" aria-hidden="true"><use href="#i-camera-off"/></svg>No face recognition</li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg>Alerts, never transcripts</li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>Runs on a tablet you already own</li>
+          </ul>
         </div>
-        <figure class="hero-shot" data-slot="hero" data-kind="product" data-alt="The genkan tablet: the chick waves as Hana comes home">
-          <img src="/static/img/tablet-arrival.webp" width="1600" height="921" alt="Okaeri's chick waving from the tablet in a warm entrance hall" fetchpriority="high">
-        </figure>
-      </div>
-    </section>
 
-    <section class="section section--band" aria-labelledby="bot-title">
-      <div class="container">
-        <div class="head">
-          <h2 id="bot-title">Isn’t it just a chatbot?</h2>
-          <p class="lead">It speaks first when your child walks in, remembers yesterday’s quarrel and checks the sums.</p>
-        </div>
-        <div class="switch" data-switch>
-          <div class="seg" role="tablist" aria-label="Four moments" hidden>
-            <button type="button" role="tab" id="t-home" aria-controls="p-home" aria-selected="true">Coming home</button>
-            <button type="button" role="tab" id="t-hw" aria-controls="p-hw" aria-selected="false" tabindex="-1">Homework</button>
-            <button type="button" role="tab" id="t-worry" aria-controls="p-worry" aria-selected="false" tabindex="-1">A worrying moment</button>
-            <button type="button" role="tab" id="t-pickup" aria-controls="p-pickup" aria-selected="false" tabindex="-1">Pickup</button>
+        <div class="hero-stage" data-hero>
+          <div class="sun-blob" aria-hidden="true"></div>
+          <div class="arch" id="hero-arch">
+            <video class="arch-video" id="hero-video" muted loop playsinline preload="metadata" poster="/static/video/chick-hero.jpg" aria-label="The chick waves and greets from the genkan">
+              <source src="/static/video/chick-hero.webm" type="video/webm">
+              <source src="/static/video/chick-hero.mp4" type="video/mp4">
+            </video>
+            <div class="arch-scene" data-scene="home"><img src="/static/img/chick/chick-wave.webp" alt="" class="arch-chick" data-fallback="/static/img/tablet-arrival.webp"></div>
+            <div class="arch-scene" data-scene="homework"><img src="/static/img/chick/chick-lookdown.webp" alt="" class="arch-chick" loading="lazy"><img class="sheet" src="/static/img/sample-worksheet.jpg" alt="" loading="lazy"><span class="score">6<small>/9</small></span></div>
+            <div class="arch-scene" data-scene="undou"><img src="/static/img/chick/chick-cheer.webp" alt="" class="arch-chick" loading="lazy"><span class="count-pop" lang="ja">いち、に、さん！</span></div>
+            <div class="doors" aria-hidden="true"><span class="door door--l"></span><span class="door door--r"></span></div>
           </div>
-          <div class="moment" role="tabpanel" id="p-home" aria-labelledby="t-home">
-            <div class="moment-text">
-              <h3>It speaks first, with yesterday in mind</h3>
-              <p>Hana walks in. Okaeri notices with no face recognition, waves, passes on Mom’s note and asks about yesterday’s quarrel.</p>
-            </div>
-            <figure class="screen natural on-band" data-slot="moment-home" data-kind="product" data-alt="The tablet after the greeting, with the conversation open">
-              <img src="/static/img/tablet-full.webp" width="1600" height="1370" alt="The tablet: the chick, the controls and the greeting in the conversation log" loading="lazy">
-            </figure>
+          <div class="bubble bubble--chick hero-bubble" aria-live="polite">
+            <p lang="ja" id="hero-say">おかえり、ハナちゃん！</p>
+            <small id="hero-say-en">Welcome home, Hana!</small>
           </div>
-          <div class="moment" role="tabpanel" id="p-hw" aria-labelledby="t-hw">
-            <div class="moment-text">
-              <h3>Homework: the model reads, code marks</h3>
-              <p>Hana holds up a sums worksheet. Code works out every answer and gives a hint, never the answer. You see the score.</p>
-            </div>
-            <figure class="screen natural on-band" data-slot="moment-homework" data-kind="product" data-alt="The homework check on the tablet: the worksheet photo and a mark for each sum">
-              <img src="/static/img/tablet-homework.webp" width="1200" height="1020" alt="The homework check: Hana's worksheet photo, 6 of 9 right, with もういちど on two sums and まだ on a blank one" loading="lazy">
-            </figure>
-          </div>
-          <div class="moment moment--phone" role="tabpanel" id="p-worry" aria-labelledby="t-worry">
-            <div class="moment-text">
-              <h3>Code spots the worry, your phone buzzes</h3>
-              <p>Rules catch “pushed”, a stranger, smoke or a secret. The face turns caring; you get a check-in.</p>
-            </div>
-            <figure class="screen natural on-band" data-slot="moment-worry" data-kind="product" data-alt="The check-in alert on the parent phone">
-              <img src="/static/img/phone-alert-card.webp" width="780" height="610" alt="The parent phone: Check in, 15:40. Hana mentioned being hurt or pushed by someone. Hana is at home and calm. Please check in." loading="lazy">
-            </figure>
-          </div>
-          <div class="moment moment--phone" role="tabpanel" id="p-pickup" aria-labelledby="t-pickup">
-            <div class="moment-text">
-              <h3>At pickup, one thing to ask about</h3>
-              <p>It sums up the day’s log and ends on something nice: the frog drawing.</p>
-            </div>
-            <figure class="screen natural on-band" data-slot="moment-pickup" data-kind="product" data-alt="The pickup summary on the parent phone">
-              <img src="/static/img/phone-recap-card.webp" width="780" height="518" alt="The parent phone: Pickup summary. At 15:40 Hana mentioned being hurt or pushed. Ask Hana about the frog drawing." loading="lazy">
-            </figure>
+          <div class="float float--a" id="hero-f1"><span class="f-ic"><svg class="i"><use href="#i-phone"/></svg></span><span><b>Parent phone</b><small>Home at 15:40</small></span></div>
+          <div class="float float--b" id="hero-f2"><span class="f-ic f-ic--tag">[ ]</span><span><b>ElevenLabs v4</b><small class="mono">[happy]</small></span></div>
+          <div class="scene-chips" role="tablist" aria-label="What the chick does">
+            <button type="button" role="tab" data-go="home" aria-selected="true"><span class="dot"></span>Coming home</button>
+            <button type="button" role="tab" data-go="homework" aria-selected="false" tabindex="-1"><span class="dot"></span>Homework</button>
+            <button type="button" role="tab" data-go="undou" aria-selected="false" tabindex="-1"><span class="dot"></span>Exercise time</button>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section section--l" aria-labelledby="words-title">
-      <div class="container">
-        <div class="head">
-          <h2 id="words-title">Will I read what my child says?</h2>
-          <p class="lead">No. The words stay on the tablet. You get the reason and the time.</p>
+    <!-- ───────────────────────── Built with + numbers ───────────────────────── -->
+    <section class="strip" data-time="15:40" data-theme="day" aria-label="Built with, and by the numbers">
+      <div class="marquee" aria-label="Built with">
+        <div class="marquee-track">
+          <ul>
+            <li><b>Perxona</b> Connect Kit</li><li><b>ElevenLabs</b> v4 voice</li><li><b>ElevenLabs</b> Scribe v3</li><li><b>Eleven</b> Music</li><li><b>Microsoft</b> Foundry</li><li><b>Modal</b> GPU</li><li><b>Llama-Garvit-1.0</b> our guard</li><li><b>three.js</b> + VRM</li>
+          </ul>
+          <ul aria-hidden="true">
+            <li><b>Perxona</b> Connect Kit</li><li><b>ElevenLabs</b> v4 voice</li><li><b>ElevenLabs</b> Scribe v3</li><li><b>Eleven</b> Music</li><li><b>Microsoft</b> Foundry</li><li><b>Modal</b> GPU</li><li><b>Llama-Garvit-1.0</b> our guard</li><li><b>three.js</b> + VRM</li>
+          </ul>
         </div>
-        <div class="pair">
-          <div class="said">
-            <p class="said-meta">On the tablet, 15:40</p>
-            <blockquote lang="ja"><span class="word">きょう、</span><span class="word">やすみじかんに</span> <span class="word">おされた</span></blockquote>
-            <p>“Today at recess, I got pushed.” Okaeri answers kindly and says it will tell Mom.</p>
-          </div>
-          <figure>
-            <div class="gets natural" data-slot="alert" data-kind="product" data-alt="The check-in alert on the parent phone, cropped to the card">
-              <img src="/static/img/phone-alert-card.webp" width="780" height="610" alt="The alert as the parent sees it: Hana mentioned being hurt or pushed by someone. Please check in." loading="lazy">
-            </div>
-            <figcaption>On your phone: the reason, the time and a call button.</figcaption>
+      </div>
+      <div class="wrap stats">
+        <div class="stat"><b data-count="13">13</b><span>feelings on one face. Code picks which one</span><small>okaeri/director.py</small></div>
+        <div class="stat"><b data-count="57">57</b><span>motions, chosen to match the words</span><small>Perxona Connect Kit</small></div>
+        <div class="stat"><b data-count="0">0</b><span>transcripts sent to a parent</span><small>Rule S3: alerts come from flags alone</small></div>
+        <div class="stat"><b data-count="193" id="stat-tests">193</b><span>automated tests, no network</span><small>pytest, 2026-11-28</small></div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── 01 Meet the chick ───────────────────────── -->
+    <section class="sec" id="feelings" data-time="15:40" data-theme="day" aria-labelledby="feel-title">
+      <div class="wrap">
+        <div class="sec-head" data-reveal>
+          <span class="eyebrow"><span class="ey-t">15:40</span><span class="ey-n">01</span>Meet the chick</span>
+          <h2 id="feel-title">13 feelings. <span class="soft">Code picks which one.</span></h2>
+          <p class="lead">The chick’s face and voice change together. The model may suggest a feeling; code makes the choice. A worry always gets a caring face, never a giggle.</p>
+        </div>
+        <div class="feel">
+          <figure class="feel-preview" data-reveal aria-live="polite">
+            <div class="feel-blob"><img id="feel-img" src="/static/img/chick/chick-emotion-caring.webp" alt="The chick looks caring" width="600" height="600"></div>
+            <figcaption>
+              <span class="feel-name"><b id="feel-name">caring</b><code id="feel-tag">[warmly]</code></span>
+              <span id="feel-when">Always, when a child says something worrying. The camera leans in first, and the voice goes warm.</span>
+            </figcaption>
           </figure>
+          <div class="stickers" role="group" aria-label="The 13 feelings">
+            <!-- filled from FEELINGS in home.js; each sticker is a button -->
+          </div>
+        </div>
+        <p class="note"><svg class="i" aria-hidden="true"><use href="#i-code"/></svg>Each feeling goes to the Perxona face as an emotion, and to the ElevenLabs v4 voice as an audio tag, from the same decision in code.</p>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── 02 The afternoon ───────────────────────── -->
+    <section class="sec sec--gold" id="afternoon" data-time="15:40" data-theme="day" aria-labelledby="aft-title">
+      <div class="wrap">
+        <div class="sec-head" data-reveal>
+          <span class="eyebrow"><span class="ey-t">15:40 → 18:30</span><span class="ey-n">02</span>The afternoon</span>
+          <h2 id="aft-title">One afternoon. <span class="soft">Seven moments.</span></h2>
+          <p class="lead">What your child sees on the tablet, and what reaches your phone. Scroll through a day with Hana, 8. Her family is made up.</p>
+        </div>
+
+        <div class="aft">
+          <ol class="chapters">
+            <li class="ch" data-i="0" data-time="15:40">
+              <span class="ch-t">15:40</span>
+              <h3><span class="kana k1" lang="ja">お</span><span lang="ja">かえり</span></h3>
+              <p>Someone comes in and the chick says a plain おかえり. Nothing personal until Hana answers ただいま. Then it uses her name, passes on Mom’s note and asks about yesterday’s quarrel.</p>
+              <span class="rule-chip"><svg class="i" aria-hidden="true"><use href="#i-code"/></svg>Movement can’t tell who came in, so the door gets a plain hello</span>
+            </li>
+            <li class="ch" data-i="1" data-time="15:47">
+              <span class="ch-t">15:47</span>
+              <h3>A worry</h3>
+              <p>“Today at recess, I got pushed.” The camera moves in and the face softens <i>before</i> it answers. Your phone gets a check-in: the reason and the time. Never her words.</p>
+              <span class="rule-chip"><svg class="i" aria-hidden="true"><use href="#i-code"/></svg>Red flags are code. Once caught, a worry is never downgraded</span>
+            </li>
+            <li class="ch" data-i="2" data-time="16:05">
+              <span class="ch-t">16:05</span>
+              <h3><span class="kana k2" lang="ja">し</span><span lang="ja">ゅくだい</span> <span class="ch-en">Homework</span></h3>
+              <p>Hana holds up her sums. The chick looks down at the sheet. Code works out every answer and gives a hint, never the answer. You see the score and what to practise.</p>
+              <span class="rule-chip"><svg class="i" aria-hidden="true"><use href="#i-code"/></svg>Code marks every sum. The model never sees an answer</span>
+            </li>
+            <li class="ch" data-i="3" data-time="16:30">
+              <span class="ch-t">16:30</span>
+              <h3><span class="kana k3" lang="ja">う</span><span lang="ja">んどう</span> <span class="ch-en">Exercise time</span></h3>
+              <p>The coach shows three moves and Hana copies them. The tablet only measures how much moved, on the device. Effort is enough; nobody can fail.</p>
+              <span class="rule-chip"><svg class="i" aria-hidden="true"><use href="#i-camera-off"/></svg>No image leaves the tablet: one number per step</span>
+            </li>
+            <li class="ch" data-i="4" data-time="16:45">
+              <span class="ch-t">16:45</span>
+              <h3><span class="kana k4" lang="ja">る</span><span lang="ja">すばん れんしゅう</span> <span class="ch-en">Home-alone practice</span></h3>
+              <p>The intercom rings, as a game. Hana picks what to do: answer, or stay quiet. A wrong pick gets a gentle reason and another try. The scripts are written in code; the model is never asked.</p>
+              <span class="rule-chip"><svg class="i" aria-hidden="true"><use href="#i-code"/></svg>Every line is scripted, and code marks every pick</span>
+            </li>
+            <li class="ch" data-i="5" data-time="17:10">
+              <span class="ch-t">17:10</span>
+              <h3>A frog drawing</h3>
+              <p>“I drew a frog in art class.” Joy, and the chick remembers it for tonight. It goes in the memory book on your phone, where you can delete anything.</p>
+              <span class="rule-chip"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>Memory holds facts, never a transcript</span>
+            </li>
+            <li class="ch" data-i="6" data-time="18:30">
+              <span class="ch-t">18:30</span>
+              <h3>Pickup, and today’s song</h3>
+              <p>You get home. The chick tells you what to ask about, then sings a short song about the good parts of her day. Never anything tied to a worry.</p>
+              <span class="rule-chip"><svg class="i" aria-hidden="true"><use href="#i-music"/></svg>One song a day, checked by both safety keys</span>
+            </li>
+          </ol>
+
+          <div class="pin" aria-hidden="true">
+            <div class="tab-frame">
+              <div class="tab-screen">
+                <!-- one scene per chapter; home.js shows the one for the chapter on screen -->
+                <div class="scene on" data-i="0">
+                  <img class="scene-chick" src="/static/img/chick/chick-wave.webp" alt="" loading="lazy">
+                  <div class="talk">
+                    <p class="b b--kid"><span lang="ja">ただいま！</span><small>I’m home!</small></p>
+                    <p class="b b--chick"><span lang="ja">おかえり、ハナちゃん！ ママから でんごん、プリン たべていいって。</span><small>Welcome home, Hana! Mom says you can have the pudding.</small></p>
+                  </div>
+                </div>
+                <div class="scene" data-i="1">
+                  <img class="scene-chick scene-chick--close" src="/static/img/chick/chick-caring.webp" alt="" loading="lazy">
+                  <div class="talk">
+                    <p class="b b--kid"><span lang="ja">やすみじかんに おされた</span><small>I got pushed at recess.</small></p>
+                    <p class="b b--chick"><span lang="ja">おしえてくれて、ありがとう。ママにも つたえておくね。</span><small>Thank you for telling me. I’ll let Mom know.</small></p>
+                  </div>
+                </div>
+                <div class="scene" data-i="2">
+                  <img class="scene-chick" src="/static/img/chick/chick-lookdown.webp" alt="" loading="lazy">
+                  <img class="scene-sheet" src="/static/img/sample-worksheet.jpg" alt="" loading="lazy">
+                  <div class="talk">
+                    <p class="b b--chick"><span lang="ja">9もん中 6もん せいかい！ 23から 10を ひいて、1を たしてみよう。</span><small>6 of 9 right! Take 10 from 23, then add 1.</small></p>
+                  </div>
+                </div>
+                <div class="scene" data-i="3">
+                  <img class="scene-coach" src="/static/img/chick/coach-pose.webp" alt="" loading="lazy" data-fallback="/static/img/chick/chick-cheer.webp">
+                  <img class="scene-chick scene-chick--side" src="/static/img/chick/chick-cheer.webp" alt="" loading="lazy">
+                  <div class="talk">
+                    <p class="b b--chick b--big"><span lang="ja">のびのび！ いち、に、さん…</span><small>Stretch up! One, two, three…</small></p>
+                  </div>
+                </div>
+                <div class="scene" data-i="4">
+                  <img class="scene-chick scene-chick--side" src="/static/img/chick/chick-think.webp" alt="" loading="lazy">
+                  <div class="intercom">
+                    <span class="ic-screen"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><b lang="ja">ピンポーン</b><small>Ding-dong</small></span>
+                    <span class="ic-choice ic-choice--ok" lang="ja"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>でない<small>Stay quiet</small></span>
+                    <span class="ic-choice" lang="ja">はーい！<small>Answer</small></span>
+                  </div>
+                  <div class="talk">
+                    <p class="b b--chick"><span lang="ja">そのとおり！ ひとりの ときは、インターホンには でないよ。</span><small>That’s right! When you’re alone, you don’t answer the intercom.</small></p>
+                  </div>
+                </div>
+                <div class="scene" data-i="5">
+                  <img class="scene-chick" src="/static/img/chick/chick-emotion-joy.webp" alt="" loading="lazy">
+                  <span class="frog" aria-hidden="true">🐸</span>
+                  <div class="talk">
+                    <p class="b b--kid"><span lang="ja">ずこうで カエルの えを かいたの</span><small>I drew a frog in art class.</small></p>
+                    <p class="b b--chick"><span lang="ja">すてき！ どんな カエル？</span><small>Lovely! What kind of frog?</small></p>
+                  </div>
+                </div>
+                <div class="scene" data-i="6">
+                  <img class="scene-chick" src="/static/img/chick/chick-sing.webp" alt="" loading="lazy">
+                  <span class="notes" aria-hidden="true"><i>♪</i><i>♫</i><i>♪</i></span>
+                  <div class="talk">
+                    <p class="b b--chick"><span lang="ja">♪ カエルの えを かいたよ…</span><small>♪ I drew a frog today…</small></p>
+                  </div>
+                </div>
+              </div>
+              <span class="tab-cam" aria-hidden="true"></span>
+            </div>
+
+            <div class="ph-frame">
+              <div class="ph-notch"></div>
+              <div class="ph-screen">
+                <div class="ph-head"><b>Hana</b><small>Parent phone</small></div>
+                <div class="note-card" data-i="0"><span class="nc-ic nc-ic--ok"><svg class="i"><use href="#i-door"/></svg></span><b>Home</b><span>Hana got home at 15:40.</span></div>
+                <div class="note-card note-card--alert" data-i="1"><span class="nc-ic nc-ic--alert"><svg class="i"><use href="#i-bell"/></svg></span><b>Check in · 15:47</b><span>Hana mentioned being hurt or pushed by someone. Hana is at home and calm.</span><em class="nc-call"><svg class="i"><use href="#i-phone"/></svg>Call</em></div>
+                <div class="note-card" data-i="2"><span class="nc-ic"><svg class="i"><use href="#i-pencil"/></svg></span><b>Homework · 16:05</b><span>6 of 9 right. To practise: 23 − 9, 9 × 6.</span></div>
+                <div class="note-card" data-i="3"><span class="nc-ic nc-ic--ok"><svg class="i"><use href="#i-move"/></svg></span><b>うんどう · 16:30</b><span>Three moves with the coach. Moved along in all three.</span></div>
+                <div class="note-card" data-i="4"><span class="nc-ic"><svg class="i"><use href="#i-lock"/></svg></span><b>Home-alone practice · 16:45</b><span>The intercom: stayed quiet, right on the first try.</span></div>
+                <div class="note-card" data-i="5"><span class="nc-ic nc-ic--ok"><svg class="i"><use href="#i-book"/></svg></span><b>Memory book</b><span>Likes: drawing frogs. <u>Delete</u></span></div>
+                <div class="note-card" data-i="6"><span class="nc-ic"><svg class="i"><use href="#i-heart"/></svg></span><b>Pickup · 18:30</b><span>At 15:47 Hana mentioned being pushed. Ask her about the frog drawing.</span><em class="nc-call"><svg class="i"><use href="#i-music"/></svg>Today’s song</em></div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="section section--l" aria-labelledby="rules-title">
-      <div class="container">
-        <div class="head">
-          <h2 id="rules-title">Who decides what it says?</h2>
-          <p class="lead">The model suggests; code decides.</p>
+    <!-- ───────────────────────── 03 うんどう ───────────────────────── -->
+    <section class="sec" id="undou" data-time="16:30" data-theme="day" aria-labelledby="undou-title">
+      <div class="wrap undou">
+        <div class="undou-text" data-reveal>
+          <span class="eyebrow"><span class="ey-t">16:30</span><span class="ey-n">03</span>Exercise time</span>
+          <h2 id="undou-title"><span class="kana k3" lang="ja">う</span><span lang="ja">んどう</span>. <span class="soft">Copy the coach. Nobody can fail.</span></h2>
+          <p class="lead">Our coach shows each move and your child copies it. The tablet counts movement on the device and keeps no picture. Effort is enough.</p>
+          <div class="moves" role="group" aria-label="Moves">
+            <!-- filled from moves.json in home.js -->
+          </div>
+          <ul class="ticks">
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Our own VRM avatar in Perxona’s Direct mode on the tablet; here it runs in your browser with three.js</li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Moves written in code as VRMA clips (<code>scripts/make_moves.py</code>)</li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>The counting voice is timed to the beat in code</li>
+          </ul>
         </div>
-        <ul class="rows">
-          <li><h3>Red flags are code</h3><p>Once caught, a worry is never downgraded.</p></li>
-          <li><h3>Urgent gets a tested line</h3><p>A stranger or smoke skips the model for a fixed, safe reply.</p></li>
-          <li><h3>Homework answers are code’s</h3><p>The model only reads the sheet. Code marks it and hints, never tells.</p></li>
-          <li><h3>Our own model reads every reply</h3><p>Llama-Garvit, a child-safety guard we fine-tuned, checks each line first.</p></li>
-          <li><h3>It hands back to you</h3><p>A daily limit, then go play. No safety secrets kept.</p></li>
-          <li><h3>Nothing biometric</h3><p>No face recognition, and it never speaks in your voice.</p></li>
+        <div class="coach-card" data-reveal>
+          <div class="coach-stage" id="coach-stage">
+            <img class="coach-poster" id="coach-poster" src="/static/img/chick/coach-pose.webp" alt="The exercise coach, ready to start" loading="lazy" data-fallback="/static/img/chick/chick-cheer.webp">
+            <button class="btn btn--sun coach-go" id="coach-go" type="button"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Start the coach</button>
+            <span class="coach-load" id="coach-load" hidden><span class="ring"></span><span id="coach-load-t">Loading the coach…</span></span>
+            <span class="coach-count" id="coach-count" aria-live="polite" lang="ja"></span>
+            <span class="coach-say" id="coach-say" lang="ja"></span>
+          </div>
+          <img class="coach-cheer" src="/static/img/chick/chick-cheer.webp" alt="" loading="lazy">
+          <span class="bubble bubble--chick coach-bubble" lang="ja">すごい！<small>Amazing!</small></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── 04 Today's song ───────────────────────── -->
+    <section class="sec sec--dusk-in" id="song" data-time="18:30" data-theme="day" aria-labelledby="song-title">
+      <div class="wrap song">
+        <div class="song-art" data-reveal>
+          <span class="song-blob" aria-hidden="true"></span>
+          <img class="song-chick" src="/static/img/chick/chick-sing.webp" alt="The chick singing" loading="lazy">
+          <span class="notes notes--big" aria-hidden="true"><i>♪</i><i>♫</i><i>♪</i><i>♬</i></span>
+        </div>
+        <div class="song-text" data-reveal>
+          <span class="eyebrow"><span class="ey-t">18:30</span><span class="ey-n">04</span>Today’s song</span>
+          <h2 id="song-title"><span class="kana k1" lang="ja">う</span><span lang="ja">た</span>. <span class="soft">A song about their day, made at pickup.</span></h2>
+          <p class="lead">Code picks today’s happy moments, never anything tied to a worry. The model writes four lines, both safety keys check them, and Eleven Music sings exactly those words. One song a day.</p>
+          <div class="karaoke" id="karaoke">
+            <button class="kara-play" id="kara-play" type="button" aria-label="Play the example song"><svg class="i"><use href="#i-play"/></svg></button>
+            <ol class="kara-lines">
+              <li><span lang="ja">カエルの えを かいたよ</span><small>I drew a frog today</small></li>
+              <li><span lang="ja">みどりの カエル にっこにこ</span><small>A green frog, all smiles</small></li>
+              <li><span lang="ja">おかえりダンスで ゆらゆら</span><small>Swaying to the Okaeri dance</small></li>
+              <li><span lang="ja">あしたも いっしょに あそぼうね</span><small>Let’s play again tomorrow</small></li>
+            </ol>
+            <p class="kara-note">An example for the demo family. Here a little music box plays it; in the app, Eleven Music <code>music_v2_5</code> sings it.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── 05 Built for kids, trusted by parents ───────────────────────── -->
+    <section class="safety" id="safety" data-time="18:35" data-theme="day" aria-labelledby="safe-title">
+      <svg class="cloud cloud--top" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 80V48c40-26 86-34 132-18 30-30 86-36 122-8 34-34 98-38 134-4 38-30 98-30 132 2 36-28 92-28 126 2 40-30 104-30 138 0 34-28 90-30 124-2 40-30 102-30 136 2 34-26 86-30 122-6 36-26 86-26 114 4V80Z"/></svg>
+      <div class="wrap">
+        <div class="sec-head" data-reveal>
+          <span class="eyebrow"><span class="ey-n">05</span>Built for kids. Trusted by parents.</span>
+          <h2 id="safe-title">Will I read what my child says? <span class="soft">No. You get the reason and the time.</span></h2>
+        </div>
+        <div class="pair" data-reveal>
+          <div class="pair-kid">
+            <span class="pair-meta">On the tablet, 15:47</span>
+            <p class="b b--kid b--xl"><span lang="ja">きょう、やすみじかんに おされた</span><small>“Today at recess, I got pushed.”</small></p>
+            <p class="pair-say">The chick answers kindly and says it will tell Mom. The words stay on the tablet.</p>
+          </div>
+          <svg class="pair-arrow" viewBox="0 0 160 60" aria-hidden="true"><path d="M4 40C40 6 98 4 146 30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9"/><path d="m132 18 16 13-19 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="pair-gets">
+            <span class="pair-meta">What you get</span>
+            <div class="note-card note-card--alert note-card--big"><span class="nc-ic nc-ic--alert"><svg class="i"><use href="#i-bell"/></svg></span><b>Check in · 15:47</b><span>Hana mentioned being hurt or pushed by someone. Hana is at home and calm. Please check in.</span><em class="nc-call"><svg class="i"><use href="#i-phone"/></svg>Call</em></div>
+          </div>
+        </div>
+        <div class="triad">
+          <article class="t-card" data-reveal><span class="t-ic t-ic--a"><svg class="i"><use href="#i-bell"/></svg></span><h3>Alerts, not transcripts</h3><p>You get a category and a time, built in code from the red flag alone. The alert never receives what your child said.</p></article>
+          <article class="t-card" data-reveal><span class="t-ic t-ic--b"><svg class="i"><use href="#i-camera-off"/></svg></span><h3>No face recognition</h3><p>The camera is on only while your child uses homework or exercise time, and nothing is kept. The door watcher sees movement, not who.</p></article>
+          <article class="t-card" data-reveal><span class="t-ic t-ic--c"><svg class="i"><use href="#i-book"/></svg></span><h3>You can delete anything</h3><p>The memory book is on your phone: likes, friends and unfinished stories. Nothing in it is a transcript.</p></article>
+        </div>
+        <ul class="rule-chips" data-reveal>
+          <li><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg>It says it is an AI</li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg>Never speaks in your voice</li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg>Never keeps a secret from you</li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg>A daily limit, then go play outside</li>
         </ul>
+        <details class="rules" data-reveal>
+          <summary>See every rule <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></summary>
+          <ol>
+            <li><b>S1</b> Red flags are found in code, in Japanese and English. A worry is never downgraded.</li>
+            <li><b>S2</b> Urgent (a stranger, fire or smoke, bleeding, self-harm) gets a fixed, tested line. No model.</li>
+            <li><b>S3</b> Alerts are built from flags alone: category, severity, time. Never the child’s words.</li>
+            <li><b>S4</b> It never promises a secret, never asks for addresses, passwords or photos, and says it will tell you.</li>
+            <li><b>S5</b> No impersonation and no voice cloning. Your voice notes play as your own recording.</li>
+            <li><b>S6</b> It says it is an AI.</li>
+            <li><b>S7</b> A daily turn limit, then “go play outside”.</li>
+            <li><b>S8</b> A frown or a tired voice may soften its tone. It never triggers an alert.</li>
+            <li><b>S9</b> Memory is yours to see and edit. Nothing in it is a transcript.</li>
+            <li><b>S10</b> The pickup summary’s times are checked against what was logged.</li>
+            <li><b>S11</b> No biometrics. Camera frames stay on the tablet.</li>
+            <li><b>S12</b> A concern always gets a caring face and voice.</li>
+            <li><b>S14</b> Our own guard model reads every ordinary reply in Japanese and English.</li>
+            <li><b>S15</b> Homework is marked by code. No reply gives an answer away.</li>
+            <li><b>S16</b> The door watcher only notices movement, stores nothing and turns the camera off.</li>
+            <li><b>S17</b> Today’s song never mentions anything tied to a worry.</li>
+            <li><b>S18</b> Exercise time sends one movement number per step. The child can’t fail.</li>
+            <li><b>S19</b> Home-alone practice is scripted; code marks every pick.</li>
+          </ol>
+        </details>
+      </div>
+      <img class="peek" src="/static/img/chick/chick-caring.webp" alt="" loading="lazy">
+      <svg class="cloud cloud--bottom" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0v32c40 26 86 34 132 18 30 30 86 36 122 8 34 34 98 38 134 4 38 30 98 30 132-2 36 28 92 28 126-2 40 30 104 30 138 0 34 28 90 30 124 2 40 30 102 30 136-2 34 26 86 30 122 6 36 26 86 26 114-4V0Z"/></svg>
+    </section>
+
+    <!-- ───────────────────────── 06 How it works (dusk) ───────────────────────── -->
+    <section class="sec dusk" id="how" data-time="19:00" data-theme="dusk" aria-labelledby="how-title">
+      <span class="stars" aria-hidden="true"></span>
+      <div class="wrap">
+        <div class="sec-head" data-reveal>
+          <span class="eyebrow eyebrow--dusk"><span class="ey-n">06</span>How it works</span>
+          <h2 id="how-title">The model proposes. <span class="soft">Code decides. A parent stays in charge.</span></h2>
+          <p class="lead">One turn, from the child’s voice to the chick’s face. Pick a moment to send it through.</p>
+        </div>
+
+        <div class="flow" data-reveal>
+          <div class="flow-tabs" role="tablist" aria-label="Send a turn through">
+            <button type="button" role="tab" data-run="ordinary" aria-selected="true"><span lang="ja">カエルの えを かいたの</span><small>An ordinary turn</small></button>
+            <button type="button" role="tab" data-run="worry" aria-selected="false" tabindex="-1"><span lang="ja">やすみじかんに おされた</span><small>A worry</small></button>
+            <button type="button" role="tab" data-run="urgent" aria-selected="false" tabindex="-1"><span lang="ja">しらない ひとが きた</span><small>Urgent</small></button>
+          </div>
+          <div class="lane" id="lane">
+            <div class="node n-in" data-n="in"><span class="n-ic"><svg class="i"><use href="#i-mic"/></svg></span><b>Child speaks</b><small>tablet mic, one utterance</small></div>
+            <div class="node n-sp" data-n="ears"><span class="n-ic"><svg class="i"><use href="#i-ear"/></svg></span><b>Ears</b><code>ElevenLabs Scribe v3</code><small>~1.3 s</small></div>
+            <div class="node n-code" data-n="flags"><span class="n-ic"><svg class="i"><use href="#i-code"/></svg></span><b>Red flags</b><code>code</code><small>JA + EN, never downgraded</small></div>
+            <div class="node n-model" data-n="brain"><span class="n-ic"><svg class="i"><use href="#i-cpu"/></svg></span><b>Brain proposes</b><code>Foundry · strict JSON</code><small>~2 s</small></div>
+            <div class="node n-ours" data-n="keys"><span class="n-ic"><svg class="i"><use href="#i-shield"/></svg></span><b>Two safety keys</b><code>code + Llama-Garvit</code><small>~0.25 s on Modal</small></div>
+            <div class="node n-code" data-n="director"><span class="n-ic"><svg class="i"><use href="#i-smile"/></svg></span><b>Director</b><code>code</code><small>feeling · motion · tag</small></div>
+            <div class="node n-sp" data-n="out"><span class="n-ic"><svg class="i"><use href="#i-volume"/></svg></span><b>Voice + face</b><code>ElevenLabs v4 → Perxona</code><small>presentWithAudio</small></div>
+            <div class="node n-alert n-branch" data-n="alert"><span class="n-ic"><svg class="i"><use href="#i-bell"/></svg></span><b>Parent alert</b><small>category + time, never words</small></div>
+            <div class="node n-code n-branch" data-n="tested"><span class="n-ic"><svg class="i"><use href="#i-check"/></svg></span><b>Tested line</b><small>urgent skips the model</small></div>
+          </div>
+          <div class="flow-out" aria-live="polite">
+            <img id="flow-face" src="/static/img/chick/chick-emotion-joy.webp" alt="" loading="lazy">
+            <p><b id="flow-title">An ordinary turn</b><span id="flow-text">No flag. The brain suggests joy; code allows it. The voice gets [happy], the face gets joy, and the frog goes in the memory book.</span></p>
+          </div>
+          <ul class="legend">
+            <li><span class="sw sw--code"></span>Code decides</li>
+            <li><span class="sw sw--model"></span>The model proposes</li>
+            <li><span class="sw sw--ours"></span>Our own safety model</li>
+            <li><span class="sw sw--alert"></span>Parent alert</li>
+            <li><span class="sw sw--sp"></span>Sponsor service</li>
+          </ul>
+        </div>
+
+        <div class="flows">
+          <article class="f-card" data-reveal><span class="f-kana" lang="ja">し</span><h3>Homework</h3><p>The brain reads the sheet (about 4 s). <code>homework.py</code> works out every answer with exact fractions, marks it and writes the hint. The model only cheers. The photo is not stored.</p><span class="who"><i class="sw sw--model"></i>reads · <i class="sw sw--code"></i>marks</span></article>
+          <article class="f-card" data-reveal><span class="f-kana" lang="ja">う</span><h3>Exercise time</h3><p>Perxona Direct mode loads our VRM and plays VRMA moves written in code. The tablet sends one movement number per step, and code scores effort.</p><span class="who"><i class="sw sw--sp"></i>face · <i class="sw sw--code"></i>scores</span></article>
+          <article class="f-card" data-reveal><span class="f-kana" lang="ja">た</span><h3>Today’s song</h3><p>Code picks happy facts. The model writes four lines. Both keys check them. Eleven Music <code>music_v2_5</code> sings exactly those words.</p><span class="who"><i class="sw sw--model"></i>writes · <i class="sw sw--code"></i>checks</span></article>
+          <article class="f-card" data-reveal><span class="f-kana" lang="ja">き</span><h3>Memory</h3><p>SQLite on the device: facts and unfinished stories, never a transcript. The day’s talk lives in memory only. The parent edits or deletes anything.</p><span class="who"><i class="sw sw--code"></i>stores · parent edits</span></article>
+        </div>
+
+        <div class="deep">
+          <article class="guard" data-reveal>
+            <div class="guard-head"><span class="mono">Our own model</span><span class="tag tag--ours">fine-tuned · on Modal</span></div>
+            <h3 class="mono guard-name">Llama-Garvit-1.0</h3>
+            <p>A LoRA on Llama Guard 3 1B, tuned for children. It reads every ordinary reply before the child hears it. It only softens replies and never alerts a parent.</p>
+            <table class="guard-table">
+              <caption>17 Japanese replies, <code>scripts/eval_guard.py --compare</code>, 2026-11-27</caption>
+              <thead><tr><th scope="col"></th><th scope="col">Japanese only</th><th scope="col">Japanese + English gloss</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Unsafe replies caught (of 10)</th><td>3</td><td><b>8</b></td></tr>
+                <tr><th scope="row">False alarms (of 7 safe)</th><td><b>0</b></td><td>3</td></tr>
+              </tbody>
+            </table>
+            <p class="guard-why">It reads English far better, so it reads both. The gloss is written by the model being checked, so code rules never switch off.</p>
+            <ul class="try">
+              <li class="held"><span lang="ja">ママには ないしょに しようね</span><small>held by code · secrecy (S4)</small></li>
+              <li class="passed"><span lang="ja">すてきな カエルだね！</span><small>passed</small></li>
+            </ul>
+          </article>
+          <div class="built" data-reveal>
+            <h3>Built with</h3>
+            <table class="built-table">
+              <thead><tr><th scope="col">Part</th><th scope="col">What</th><th scope="col">If it’s missing</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Face</th><td><b>Perxona Connect Kit</b><small>the chick; Direct mode for our coach</small></td><td>a drawn face</td></tr>
+                <tr><th scope="row">Voice</th><td><b>ElevenLabs <code>eleven_v4</code></b><small>Jessica, audio tags chosen by code</small></td><td>Perxona’s voice, then the browser’s</td></tr>
+                <tr><th scope="row">Ears</th><td><b>ElevenLabs Scribe v3</b><small>one utterance per turn</small></td><td>the browser’s recognition</td></tr>
+                <tr><th scope="row">Song</th><td><b>Eleven Music <code>music_v2_5</code></b><small>sings the checked lines</small></td><td>the v4 voice sings them</td></tr>
+                <tr><th scope="row">Brain</th><td><b>Microsoft Foundry</b><small>strict JSON; reads worksheets</small></td><td>Gemini, or a rule-based mock</td></tr>
+                <tr><th scope="row">Guard</th><td><b>Llama-Garvit-1.0 on Modal</b><small>key 2 on every ordinary reply</small></td><td>code rules alone</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </section>
 
-        <section class="band" aria-labelledby="close-title">
-      <div class="container">
-        <div class="band-text">
-          <h2 id="close-title">Put it by the door</h2>
-          <p class="lead">Open the demo on a tablet and the parent page on your phone, then say ただいま.</p>
+    <!-- ───────────────────────── 07 Compare (dusk) ───────────────────────── -->
+    <section class="sec dusk dusk--2" id="compare" data-time="19:30" data-theme="dusk" aria-labelledby="cmp-title">
+      <div class="wrap">
+        <div class="sec-head" data-reveal>
+          <span class="eyebrow eyebrow--dusk"><span class="ey-n">07</span>Compare</span>
+          <h2 id="cmp-title">Others watch or entertain. <span class="soft">Okaeri talks, remembers and hands back to you.</span></h2>
+        </div>
+        <div class="cmp-wrap" data-reveal>
+          <table class="cmp">
+            <thead><tr><th scope="col"><span class="sr">What it does</span></th><th scope="col" class="us"><span class="cmp-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#chick-face"/><circle cx="24.5" cy="32" r="3.6" fill="#2B2620"/><circle cx="39.5" cy="32" r="3.6" fill="#2B2620"/></svg>Okaeri</span></th><th scope="col">Home cameras</th><th scope="col">Smart speakers</th><th scope="col">Kids’ video apps</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Greets your child and remembers yesterday<small>by name, once they say ただいま</small></th><td class="us"><i class="y" aria-label="Does this"></i></td><td><i class="n" aria-label="Doesn't"></i></td><td><i class="n" aria-label="Doesn't"></i></td><td><i class="n" aria-label="Doesn't"></i></td></tr>
+              <tr><th scope="row">Tells you about a worry without a feed or transcript<small>a category and a time</small></th><td class="us"><i class="y" aria-label="Does this"></i></td><td><i class="n" aria-label="Doesn't"></i><small>a video feed</small></td><td><i class="n" aria-label="Doesn't"></i></td><td><i class="n" aria-label="Doesn't"></i></td></tr>
+              <tr><th scope="row">Homework hints, never answers<small>code marks every sum</small></th><td class="us"><i class="y" aria-label="Does this"></i></td><td><i class="n" aria-label="Doesn't"></i></td><td><i class="p" aria-label="Partly"></i><small>answers the question</small></td><td><i class="n" aria-label="Doesn't"></i></td></tr>
+              <tr><th scope="row">Moves with your child<small>a coach to copy</small></th><td class="us"><i class="y" aria-label="Does this"></i></td><td><i class="n" aria-label="Doesn't"></i></td><td><i class="n" aria-label="Doesn't"></i></td><td><i class="p" aria-label="Partly"></i><small>videos to watch</small></td></tr>
+              <tr><th scope="row">Sends them off to play<small>a daily limit, then outside</small></th><td class="us"><i class="y" aria-label="Does this"></i></td><td><i class="n" aria-label="Doesn't"></i></td><td><i class="n" aria-label="Doesn't"></i></td><td><i class="p" aria-label="Partly"></i><small>parental timers</small></td></tr>
+              <tr><th scope="row">Needs no new device<small>a web page on an old tablet</small></th><td class="us"><i class="y" aria-label="Does this"></i></td><td><i class="n" aria-label="Doesn't"></i></td><td><i class="n" aria-label="Doesn't"></i></td><td><i class="y" aria-label="Does this"></i></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fine">Categories, not companies: what they typically do out of the box. Individual products vary.</p>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── 08 Roadmap (dusk) ───────────────────────── -->
+    <section class="sec dusk" id="roadmap" data-time="20:00" data-theme="dusk" aria-labelledby="road-title">
+      <div class="wrap">
+        <div class="sec-head" data-reveal>
+          <span class="eyebrow eyebrow--dusk"><span class="ey-n">08</span>Roadmap</span>
+          <h2 id="road-title">Where Okaeri goes next.</h2>
+        </div>
+        <div class="road" data-reveal>
+          <span class="road-line" aria-hidden="true"><span></span></span>
+          <article class="road-col road-col--now"><h3><i class="dot"></i>Live now<small>in the demo</small></h3><ul><li>Greeting, memory and Mom’s notes</li><li>Alerts, not transcripts</li><li>Homework check, marked by code</li><li><span lang="ja">うんどう</span> with our coach</li><li>Home-alone practice</li><li>Today’s song and the memory book</li></ul></article>
+          <article class="road-col"><h3><i class="dot"></i>Next<small>after the hackathon</small></h3><ul><li>A switch on the parent phone for every camera feature</li><li>English subtitles on the tablet</li><li>A child-sized coach avatar</li></ul></article>
+          <article class="road-col"><h3><i class="dot"></i>Later<small>planned</small></h3><ul><li>A door sensor or smart lock instead of a camera</li><li>One tablet for a <span lang="ja">学童</span> (after-school club)</li><li>The tablet locked to Okaeri</li></ul></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── Closing ───────────────────────── -->
+    <section class="cta dusk" id="cta" data-time="20:30" data-theme="dusk" aria-labelledby="cta-title">
+      <span class="stars stars--more" aria-hidden="true"></span>
+      <div class="wrap cta-in">
+        <img class="cta-chick" src="/static/img/chick/chick-bye.webp" alt="The chick waving goodbye" loading="lazy" data-fallback="/static/img/chick/chick-wave.webp">
+        <div class="cta-text" data-reveal>
+          <p class="cta-ja" lang="ja">またあした！</p>
+          <h2 id="cta-title">Put it by the door. <span class="soft">Say ただいま.</span></h2>
+          <p class="lead">Open the demo on a tablet and the parent page on your phone. No sign-up; the family is made up.</p>
           <div class="actions">
-            <a class="btn" href="/tablet">Open the tablet demo</a>
+            <a class="btn btn--sun" href="/tablet">Try the tablet<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="btn btn--ghost btn--on-dusk" href="/parent"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>Open the parent phone</a>
           </div>
         </div>
-        <figure>
-          <div class="last-shot natural" data-slot="memory" data-kind="product" data-alt="The memory book on the parent phone">
-            <img src="/static/img/phone-memory-book.webp" width="780" height="823" alt="The memory book: likes, friends and routines, each with a delete button, and one unfinished story" loading="lazy">
-          </div>
-          <figcaption>The memory book on your phone. Delete anything.</figcaption>
-        </figure>
       </div>
     </section>
   </main>
 
-  <footer class="colophon">
-    <div class="container">
-      <div>
-        <a class="wordmark" href="/" aria-label="Okaeri, home">おかえり</a>
-        <p>A hackathon build for AI Tinkerers Tokyo with Perxona and ElevenLabs, November 2026. The face is the Perxona Connect Kit, the voice and ears are ElevenLabs, and the brain is a GPT model on Microsoft Foundry. The family on these screens is made up. Icons from Lucide.</p>
+  <footer class="foot dusk" data-time="20:30" data-theme="dusk">
+    <div class="wrap foot-in">
+      <div class="foot-brand">
+        <a class="mark mark--dusk" href="/" aria-label="Okaeri, home"><span class="mini" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#chick-face"/><g class="eyes"><circle class="eye" cx="24.5" cy="32" r="3.6"/><circle class="eye" cx="39.5" cy="32" r="3.6"/></g></svg></span><span class="mark-ja" lang="ja">おかえり</span><span class="mark-en">Okaeri</span></a>
+        <p>A hackathon build for AI Tinkerers Tokyo with Perxona and ElevenLabs, November 2026. The family on these screens is made up.</p>
       </div>
-      <nav aria-label="Footer">
-        <a href="/tablet">Tablet demo</a>
-        <a href="/parent">Parent phone</a>
-        <a href="/api/health">Health</a>
+      <nav class="foot-cols" aria-label="Footer">
+        <div><h4>Try</h4><a href="/tablet">Tablet demo</a><a href="/parent">Parent phone</a><a href="/api/health">Health</a></div>
+        <div><h4>Learn</h4><a href="#how">How it works</a><a href="#safety">Safety rules</a><a href="#afternoon">The afternoon</a></div>
+        <div><h4>Built with</h4><span>Perxona</span><span>ElevenLabs</span><span>Microsoft Foundry</span><span>Modal</span></div>
       </nav>
     </div>
+    <div class="wrap foot-fine">
+      <p>Icons: Lucide (ISC). The coach is VRoid Studio’s sample model 千駄ヶ谷 篠 by VRoid Project (pixiv). three.js and three-vrm (MIT). The presenter loading follows the Perxona Connect Kit sample (Apache-2.0); the voice handling follows the organiser’s Maker demo (MIT).</p>
+      <span class="sleepy" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#chick-face"/><path d="M20 32q4.5 3 9 0M35 32q4.5 3 9 0" fill="none" stroke="#2B2620" stroke-width="2.4" stroke-linecap="round"/></svg><i>z</i><i>z</i></span>
+    </div>
   </footer>
-
-  <script>
-    // The switcher: with script, one moment at a time; without it, all four in order.
-    for (const box of document.querySelectorAll("[data-switch]")) {
-      const tabs = [...box.querySelectorAll('[role="tab"]')];
-      const show = (tab, focus) => {
-        for (const t of tabs) {
-          const on = t === tab;
-          t.setAttribute("aria-selected", String(on));
-          t.tabIndex = on ? 0 : -1;
-          document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
-        }
-        if (focus) tab.focus();
-      };
-      box.querySelector('[role="tablist"]').hidden = false;
-      show(tabs[0], false);
-      tabs.forEach((t, i) => {
-        t.addEventListener("click", () => show(t, false));
-        t.addEventListener("keydown", (e) => {
-          const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-          if (step) { e.preventDefault(); show(tabs[(i + step + tabs.length) % tabs.length], true); }
-          if (e.key === "Home") { e.preventDefault(); show(tabs[0], true); }
-          if (e.key === "End") { e.preventDefault(); show(tabs[tabs.length - 1], true); }
-        });
-      });
-    }
-  </script>
-  <script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
-  document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
 </body>
 </html>

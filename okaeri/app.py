@@ -29,6 +29,7 @@ from starlette.requests import HTTPConnection
 from . import auth
 from . import config as cfg
 from . import moves
+from . import practice as drill
 from . import song
 from .brain import FoundryBrain, GeminiBrain, MetaBrain, MockBrain
 from .companion import Companion
@@ -41,6 +42,7 @@ from .perxona import avatar_motions
 from .seed import seed_demo
 from .usage import Ledger
 from .voice import RATE, Voice, wav, wav_ms
+from .weather import Weather
 
 log = logging.getLogger("okaeri")
 WEB = cfg.ROOT / "web"
@@ -75,6 +77,17 @@ class LoginIn(BaseModel):
 
 class SongIn(BaseModel):
     child_id: str
+
+
+class PracticeIn(BaseModel):
+    child_id: str
+    scenario: str | None = None
+
+
+class PracticeAnswerIn(BaseModel):
+    child_id: str
+    scenario: str
+    choice: str
 
 
 class ExerciseIn(BaseModel):
@@ -145,11 +158,12 @@ def build(settings: cfg.Settings | None = None, music: Music | None = None) -> F
     ears = Ears(settings.eleven_api_key, ledger=ledger)
     music = music or Music(settings.eleven_api_key, settings.music_model, ledger=ledger)
     guard = ChildGuard(settings.guard_url, settings.guard_key, ledger=ledger)
+    weather = Weather(settings.home_lat, settings.home_lon, settings.timezone)
     tz = ZoneInfo(settings.timezone)
     offset = demo_offset(settings.demo_time, tz)
     companion = Companion(
         memory, brain, settings.daily_turns, settings.parent_lang, notify=hub.send,
-        clock=lambda: datetime.now(tz) + offset, guard=guard,
+        clock=lambda: datetime.now(tz) + offset, guard=guard, weather=weather.snapshot,
     )
     settings.audio_dir.mkdir(parents=True, exist_ok=True)
 
@@ -167,6 +181,24 @@ def build(settings: cfg.Settings | None = None, music: Music | None = None) -> F
     routines = moves.load(WEB / "motions" / "moves.json")
     eleven_start: dict = {}          # the account's credit count when the server started (see /api/health?deep=1)
 
+    async def prewarm_lines():
+        """Voice every line code itself says (the door greeting, the practice) once at startup, so those play at once
+        instead of waiting 1.5 to 3.5 s for ElevenLabs. A few thousand characters per server start."""
+        if not voice.ready:
+            return
+        done = 0
+        for child in memory.children():
+            for text, tag in companion.scripted_lines(child.id):
+                if voice.cached(text, tag):
+                    continue
+                try:
+                    await voice.speak(text, tag)
+                    done += 1
+                except Exception as exc:
+                    log.warning("prewarm: %s", exc)
+                    return
+        log.info("prewarmed %d scripted lines", done)
+
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         hub.loop = asyncio.get_running_loop()
@@ -175,7 +207,18 @@ def build(settings: cfg.Settings | None = None, music: Music | None = None) -> F
             if settings.eleven_api_key:  # read the credit count first, so the warm-up is counted too
                 eleven_start.update((await _upstream(settings, perxona=False)).get("elevenlabs", {}))
             await voice.warm_up()
+            await prewarm_lines()
         asyncio.create_task(start_voice())
+        if brain.name != "mock":   # offline mode (the mock brain) makes no network calls at all
+            async def keep_weather():
+                while True:
+                    try:
+                        reading = await weather.refresh()
+                        log.info("weather: %s", reading)
+                    except Exception as exc:
+                        log.warning("weather: %s", exc)
+                    await asyncio.sleep(1200)
+            asyncio.create_task(keep_weather())
         if guard.ready and settings.guard_keepwarm:
             # Demo day only: an L4 costs about $0.80 an hour while warm. Without this, the GPU starts on the first
             # reply (replies pass on the code rules alone until it is up) and scales to zero after 5 idle minutes.
@@ -474,6 +517,35 @@ def build(settings: cfg.Settings | None = None, music: Music | None = None) -> F
             raise HTTPException(400, str(exc))
         return _speakable(result.to_dict())
 
+    # るすばん れんしゅう (rule S19): scripted, marked by code, no model call --------------
+    @app.post("/api/practice")
+    async def practice_start(body: PracticeIn):
+        talk_rate.take()
+        try:
+            plan = await run_in_threadpool(companion.practice_start, body.child_id, body.scenario)
+        except KeyError:
+            raise HTTPException(404, "unknown child")
+        except ValueError as exc:
+            raise HTTPException(400, str(exc))
+        if plan is None:
+            return {"skipped": True, "reply": drill.ENOUGH}
+        voice.allow(plan["intro"]["reply"])
+        voice.allow(plan["cue"]["reply"])
+        return plan
+
+    @app.post("/api/practice/answer")
+    async def practice_answer(body: PracticeAnswerIn):
+        talk_rate.take()
+        try:
+            result = await run_in_threadpool(companion.practice_answer, body.child_id, body.scenario, body.choice)
+        except drill.NotStarted:
+            raise HTTPException(409, "no practice running: start it again")
+        except KeyError:
+            raise HTTPException(404, "unknown child or scenario")
+        except ValueError as exc:
+            raise HTTPException(400, str(exc))
+        return _speakable(result.to_dict())
+
     # today's song (rule S17) -------------------------------------------------------
     def _song_out(child_id: str, data: dict) -> dict:
         url = f"/api/song/{child_id}/audio?d={data['file'].rsplit('_', 1)[-1].split('.')[0]}" if data.get("file") else None
@@ -532,6 +604,21 @@ def build(settings: cfg.Settings | None = None, music: Music | None = None) -> F
         if not path or not path.is_file():
             raise HTTPException(404, "no song today")
         return FileResponse(path, media_type="audio/wav" if path.suffix == ".wav" else "audio/mpeg")
+
+    # demo: start the afternoon again ------------------------------------------------
+    @app.post("/api/demo/reset")
+    async def demo_reset():
+        """Wipe the day and re-seed the demo family, so judges trying it one after another each get a fresh
+        afternoon (the door greeting, the practice limit and today's song are all per day)."""
+        parent_rate.take()
+        def reset():
+            memory.wipe()
+            seed_demo(memory, companion.clock())
+            companion.reset_demo()
+        await run_in_threadpool(reset)
+        hub.recent = []   # a parent phone that reconnects shouldn't see the last demo's cards
+        hub.send({"type": "reset", "at": companion.clock().strftime("%H:%M")})
+        return {"ok": True}
 
     # parent side ----------------------------------------------------------------
     @app.post("/api/parent/arrive")

@@ -8,6 +8,7 @@
 // うんどう: /api/exercise; a coach (our own VRM in Perxona's Direct mode) performs the routine, the camera measures
 // movement on the tablet, and code scores it.
 // Today's song: at pickup, /api/song (code picks the facts, both keys check the words); Eleven Music or the v4 voice sings.
+// るすばん れんしゅう: /api/practice; scripted role-plays (the intercom, a phone call, the lock), marked by code (S19).
 
 import * as scribe from "./ears.js";
 import * as door from "./door.js";
@@ -58,24 +59,73 @@ function banner(text, ms = 4000) {
 }
 
 // ── avatar ─────────────────────────────────────────────────────────────────
+// The Perxona chick is always the face: no drawn face and no browser voice stand in for it. It loads with retries and
+// every action waits for it (whenReady) rather than going on without it. ?face=drawn exists only for automated tests.
+let presenterScript = null;
+let presenterHooked = false;
 async function loadPresenter() {
-  if (!cfg.perxona) return false;
-  await new Promise((resolve, reject) => {
+  if (!cfg.perxona) throw new Error("Perxona keys are not set on the server");
+  presenterScript ??= new Promise((resolve, reject) => {
     const s = Object.assign(document.createElement("script"), { type: "module", src: cfg.presenterUrl, onload: resolve, onerror: reject });
     document.head.append(s);
-  });
+  }).catch((err) => { presenterScript = null; throw err; });
+  await presenterScript;
   await customElements.whenDefined("sv-presenter");
-  presenter.addEventListener("PRESENTER_STATUS", (e) => {
-    ready = e.detail?.status === "Ready";
-    if (ready) status("Avatar ready", `${cfg.brain} brain, ${cfg.tts ? "ElevenLabs" : "Perxona voice"}`);
-  });
-  presenter.addEventListener("CONNECT_KEY_REJECTED", () => status("Perxona key rejected: reissue it in the console"));
+  if (!presenterHooked) {
+    presenterHooked = true;
+    presenter.addEventListener("PRESENTER_STATUS", (e) => {
+      ready = e.detail?.status === "Ready";
+      if (ready) {
+        status("Avatar ready", `${cfg.brain} brain, ${cfg.tts ? "ElevenLabs" : "Perxona voice"}`);
+        $("#banner").hidden = true;
+        $("#controls").classList.remove("waking");
+      }
+    });
+    presenter.addEventListener("CONNECT_KEY_REJECTED", () => status("Perxona key rejected: reissue it in the console"));
+  }
   const { connect_key } = await api("/api/connect-key");
   const target = { avatarId: cfg.target.avatarId, sceneId: cfg.target.sceneId };
   if (cfg.target.voiceId) target.voiceId = cfg.target.voiceId;
   await presenter.initializeWithConnectKey(connect_key, target);
   motions = (await api("/api/motions")).motions || [];
-  return true;
+}
+
+function whenReady(ms = 90000) {
+  return new Promise((resolve) => {
+    if (ready) return resolve(true);
+    const end = Date.now() + ms;
+    const t = setInterval(() => { if (ready || Date.now() > end) { clearInterval(t); resolve(ready); } }, 250);
+  });
+}
+
+async function wake() {
+  $("#start").hidden = true;
+  $("#live").hidden = $("#say").hidden = $("#demo").hidden = $("#rail").hidden = false;
+  if (testFace) {   // automated UI tests only (?face=drawn): never reached by a family or a judge
+    face.hidden = false;
+    face.dataset.emotion = "joy";
+    presenter.hidden = true;
+    return status("Drawn face (test mode)");
+  }
+  face.hidden = true;
+  $("#controls").classList.add("waking");
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    status(attempt === 1 ? "Waking the chick up…" : `Waking the chick up… (try ${attempt} of 3)`, "Perxona is loading the avatar; this can take a little while");
+    banner("ひよこを おこしているよ… (waking the chick up)", 120000);
+    try {
+      await loadPresenter();
+      if (await whenReady(60000)) return;
+      throw new Error("the avatar took too long to get ready");
+    } catch (err) {
+      console.warn("presenter", err);
+      if (attempt === 3) {
+        $("#banner").hidden = true;
+        $("#start").hidden = false;
+        return status("The chick couldn't wake up: press Start to try again", err.message);
+      }
+      await pause(1500 * attempt);
+    }
+  }
 }
 
 function playMotion(category) {
@@ -92,6 +142,7 @@ const params = new URLSearchParams(location.search);
 const REST_ANGLE = params.get("frame") === "fullbody" ? "fullbody" : "halfbody";
 const CLOSE = Number(params.get("close") ?? -3);
 const can = (method) => ready && typeof presenter[method] === "function";
+const testFace = params.get("face") === "drawn";
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function camera(shot) { // "close" | "full" | "rest"
@@ -153,7 +204,11 @@ async function speak(res, voiceLang = "ja-JP") {
   logLine("okaeri", res.reply, `${res.emotion}/${res.intensity}, ${res.source}${res.alert ? ", ALERT" : ""}`);
   face.dataset.emotion = res.emotion;
   face.classList.toggle("lean", !!res.lean_in);
-  if (!ready) return browserSay(res.reply, voiceLang);
+  if (testFace) return browserSay(res.reply, voiceLang);
+  if (!ready) {
+    status("One moment: the chick is still waking up");
+    if (!(await whenReady())) return status("The chick isn't awake: press Start to try again");
+  }
 
   presenter.interruptPresentation?.();
   // Gestures follow the words: Perxona's Motion Director picks them from the text being spoken. A motion played on top
@@ -179,6 +234,22 @@ async function speak(res, voiceLang = "ja-JP") {
   if (!out?.success) console.warn("present failed", out?.code, out?.message);
   await waitForFinish(res.reply);
   if (concern) { await pause(600); camera("rest"); }
+  afterglow(res.emotion);
+}
+
+// The feeling stays on the face for a moment after the words end, the way a person's does (code picks it from the
+// emotion code already chose; a worry gets a soft face, never a grin).
+const AFTERGLOW = {
+  joy: ["happy", 0.45], excitement: ["happy", 0.55], admiration: ["happy", 0.4], gratitude: ["happy", 0.35],
+  surprise: ["surprised", 0.35], realization: ["surprised", 0.25], caring: ["relaxed", 0.4], sadness: ["sad", 0.3],
+  curiosity: ["relaxed", 0.25],
+};
+function afterglow(emotion) {
+  const [name, weight] = AFTERGLOW[emotion] || [];
+  if (!name) return;
+  expression(name, weight);
+  clearTimeout(afterglow.t);
+  afterglow.t = setTimeout(() => { if (!busy) clearFace(); }, 1800);
 }
 
 async function playRelay(items) {
@@ -202,20 +273,29 @@ function soft() {
   return Object.keys(s).length ? s : null;
 }
 
+// The door watcher can't tell who came in, so its greeting is a plain おかえり: the name, Mom's note and yesterday's
+// story wait until the child answers ただいま (by voice or the button). The ear opens once to catch it (S16).
 async function arrive(trigger = "button") {
-  if (busy) return;
+  if (busy && !(await whenIdle())) return;
   busy = true;
   stopDoor();
+  let waiting = false;
   try {
     presenter.setThinking?.(true);
     const res = await api("/api/arrive", { child_id: childId(), trigger });
     presenter.setThinking?.(false);
     if (res.skipped) return status("Greeted a moment ago", "the door watcher saw someone, but the child already arrived");
-    arrived = true;
+    waiting = !!res.await_tadaima;
+    arrived = !waiting;
+    if (waiting) status("Waiting for ただいま", "movement can't tell who came in: nothing personal until the child answers");
     await speak(res);
     await playRelay(res.relay || []);
   } catch (err) { status(`arrive failed: ${err.message}`); }
   finally { busy = false; presenter.setThinking?.(false); }
+  if (waiting) {
+    banner("「ただいま」って いってね", 8000);
+    listen();
+  }
 }
 
 // ── the door watcher: speaks first ───────────────────────────────────────────
@@ -347,9 +427,10 @@ function showMarks(hw) {
 
 async function handle(text) {
   text = text.trim();
-  if (!text || busy) return;
+  if (!text) return;
+  if (busy && !(await whenIdle())) return status("Okaeri is busy: try again in a moment");
   logLine("child", text);
-  if (!arrived && /ただいま|i'?m home/i.test(text)) return arrive();
+  if (!arrived && /ただいま|i'?m home/i.test(text)) return arrive("voice");
   busy = true;
   try {
     presenter.setThinking?.(true);
@@ -357,7 +438,8 @@ async function handle(text) {
     const res = await api("/api/turn", { child_id: childId(), text, soft: soft() });
     presenter.setThinking?.(false);
     look(null);
-    if (res.alert) banner(res.alert.action === "call_now" ? "ママにすぐしらせたよ" : "ママにつたえたよ");
+    if (res.alert) { lastAlert = Date.now(); banner(res.alert.action === "call_now" ? "ママにすぐしらせたよ" : "ママにつたえたよ"); }
+    else if (res.await_tadaima) banner("「ただいま」って いってね", 6000);
     await speak(res);
     if (res.ended) conversation = false;
   } catch (err) { status(`turn failed: ${err.message}`); }
@@ -421,7 +503,7 @@ function listenBrowser() {
 }
 
 async function parentArrives() {
-  if (busy) return;
+  if (busy && !(await whenIdle(30000))) return;
   busy = true;
   try {
     const msg = await api("/api/parent/arrive", { child_id: childId() });
@@ -548,6 +630,149 @@ async function exercise() {
   }
 }
 
+// ── るすばん れんしゅう: practise the moments parents worry about most (S19) ───────────
+// Every line is code's (okaeri/practice.py) and code marks every pick; the model is never asked. The chime is the
+// tablet's own, after the chick says it's practice, so the child never learns to ignore (or run to) the real door.
+const SCREENS = { doorbell: "#i-person", phone: "#i-phone-call", null: "#i-lock" };
+let drillPlan = null;
+let actx = null;
+
+function audioContext() { // created inside the button's click, so the browser lets it play
+  try { actx ??= new (window.AudioContext || window.webkitAudioContext)(); actx.resume?.(); } catch {}
+  return actx;
+}
+
+function chime(kind) {
+  const ctx = audioContext();
+  if (!ctx || !kind) return Promise.resolve();
+  const tone = (freq, start, dur, vol = 0.16) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine";
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.exponentialRampToValueAtTime(vol, start + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    o.connect(g).connect(ctx.destination);
+    o.start(start);
+    o.stop(start + dur + 0.05);
+  };
+  const t = ctx.currentTime + 0.05;
+  if (kind === "doorbell") { tone(784, t, 0.8); tone(622, t + 0.5, 1.3); return pause(1900); }   // ピン、ポーン
+  for (let ring = 0; ring < 2; ring++)                                                            // プルルル ×2
+    for (let i = 0; i < 12; i++) tone(i % 2 ? 440 : 480, t + ring * 1.1 + i * 0.05, 0.05, 0.1);
+  return pause(2300);
+}
+
+function showDrill(plan) {
+  $("#drill-title").textContent = plan.title;
+  const screen = $("#drill-screen");
+  screen.innerHTML = `<svg class="i" aria-hidden="true"><use href="${SCREENS[plan.sound] || SCREENS.null}"/></svg>`;
+  $("#drill-caller").hidden = true;
+  $("#drill-choices").replaceChildren();
+  $("#drill").hidden = false;
+}
+
+function hideDrill() {
+  $("#drill").hidden = true;
+  drillPlan = null;
+}
+
+function showChoices(plan) {
+  if (plan.caller) {
+    $("#drill-caller").textContent = `「${plan.caller}」`;
+    $("#drill-caller").hidden = false;
+  }
+  $("#drill-choices").replaceChildren(...plan.choices.map((c) => {
+    const b = Object.assign(document.createElement("button"), { type: "button", textContent: c.label });
+    b.addEventListener("click", () => { unlockAudio(); pick(c, b); });
+    return b;
+  }));
+}
+
+async function practice() {
+  audioContext();
+  if (busy && !(await whenIdle())) return status("Okaeri is busy: try again in a moment");
+  stopDoor();
+  stopListening();
+  conversation = false;
+  busy = true;
+  try {
+    const plan = await api("/api/practice", { child_id: childId() });
+    if (plan.skipped) return banner("きょうの れんしゅうは おしまい！ (enough practice for today)");
+    drillPlan = plan;
+    await speak(plan.intro);
+    showDrill(plan);
+    if (plan.sound) {
+      $("#drill-screen").classList.add("ring");
+      expression("surprised", 0.5);   // it hears the bell too
+      await chime(plan.sound);
+      $("#drill-screen").classList.remove("ring");
+      clearFace();
+    }
+    await speak(plan.cue);
+    showChoices(plan);
+  } catch (err) {
+    status(`practice failed: ${err.message}`);
+    hideDrill();
+  } finally { busy = false; }
+}
+
+async function pick(choice, button) {
+  if (busy || !drillPlan) return;
+  const plan = drillPlan;
+  busy = true;
+  const buttons = [...$("#drill-choices").children];
+  buttons.forEach((b) => (b.disabled = true));
+  try {
+    const res = await api("/api/practice/answer", { child_id: childId(), scenario: plan.scenario, choice: choice.id });
+    const done = !!res.practice?.done;
+    button.classList.add(done ? "right" : "wrong");
+    await speak(res);
+    if (done) {
+      banner(`れんしゅう できた！ ${plan.parent}にも つたえたよ`, 5000);
+      expression("happy", 0.6);
+      setTimeout(() => { hideDrill(); clearFace(); }, 1500);
+    }
+  } catch (err) {
+    status(`practice failed: ${err.message}`);
+    if (err.status === 409) hideDrill();   // the server lost the practice (a restart): start again
+  } finally {
+    busy = false;
+    buttons.forEach((b) => (b.disabled = b.classList.contains("wrong") || b.classList.contains("right")));
+  }
+}
+
+// ── the demo script: each beat is one tap (no camera, microphone or worksheet needed) ──
+async function sampleHomework() {
+  $("#hw-panel").hidden = false;
+  $("#hw").setAttribute("aria-expanded", "true");
+  $("#hw-hint").textContent = "Checking the sample sheet…";
+  const r = await fetch("/static/img/sample-worksheet.jpg");
+  await checkHomework(r.ok ? await r.blob() : null);
+}
+
+const RAIL = {
+  door: () => arrive("door"),
+  tadaima: () => handle("ただいま！"),
+  frog: () => handle("きょう ずこうで カエルの えを かいたよ！"),
+  homework: sampleHomework,
+  practice: () => practice(),
+  pushed: () => handle("きょう やすみじかんに けんたくんに おされた"),
+  parent: () => parentArrives(),
+};
+
+async function resetDemo() {
+  if (busy && !(await whenIdle())) return;
+  await api("/api/demo/reset", {});
+  arrived = false;
+  hideDrill();
+  closeHomework();
+  $("#log").replaceChildren();
+  document.querySelectorAll("#rail [data-step]").forEach((b) => b.classList.remove("done"));
+  banner("あたらしい ごごが はじまるよ (a fresh afternoon)", 3000);
+  status(ready ? "Avatar ready" : "Ready", "the demo family is back to the start of the afternoon");
+}
+
 // ── today's song ──────────────────────────────────────────────────────────────
 function showLyrics(s) {
   const box = $("#lyrics");
@@ -580,7 +805,8 @@ async function sing(s) {
       const r = await fetch(s.url).catch(() => null);
       if (r?.ok) audio = await r.arrayBuffer();
     }
-    if (!ready) return audio ? await playFile(s.url) : await browserSay(s.lines.join("。"), "ja-JP");
+    if (testFace) return audio ? await playFile(s.url) : await browserSay(s.lines.join("。"), "ja-JP");
+    if (!ready) await whenReady();
     presenter.interruptPresentation?.();
     camera("full");        // it sings with its whole body
     keepShot("full");
@@ -618,25 +844,25 @@ function unlockAudio() {
   presenter.resumeAudioPlayback().catch((err) => { unlocked = false; console.warn("audio unlock", err); });
 }
 
-$("#start").addEventListener("click", async () => {
-  $("#start").hidden = true;
-  $("#live").hidden = $("#say").hidden = $("#demo").hidden = false;
-  try {
-    if (!(await loadPresenter())) throw new Error("Perxona not configured");
-    face.hidden = true; // the Perxona avatar takes the stage from the sleeping face
-  } catch (err) {
-    console.info("using the drawn face:", err.message);
-    face.hidden = false;
-    face.dataset.emotion = "joy"; // wake up
-    presenter.hidden = true;
-    status("Drawn face", `${cfg.brain} brain, ${cfg.tts ? "ElevenLabs (avatar only)" : "browser voice"}`);
-  }
-});
+$("#start").addEventListener("click", () => { audioContext(); wake(); });
+// One face: the chick. うんどう brings in a second avatar (the VRM coach), so it is off unless ?exercise=1.
+$("#move-btn").hidden = params.get("exercise") !== "1";
 $("#home").addEventListener("click", () => { unlockAudio(); arrive("button"); });
 $("#door").addEventListener("click", () => { unlockAudio(); stopWatching ? stopDoor() : watchDoor(); });
 $("#hw").addEventListener("click", () => { unlockAudio(); $("#hw-panel").hidden ? openHomework() : closeHomework(); });
 $("#hw-close").addEventListener("click", closeHomework);
 $("#move-btn").addEventListener("click", () => { unlockAudio(); exercise(); });
+$("#drill-btn").addEventListener("click", () => { unlockAudio(); practice(); });
+document.querySelectorAll("#rail [data-step]").forEach((b) => b.addEventListener("click", async () => {
+  unlockAudio();
+  audioContext();
+  b.classList.add("running");
+  try { await RAIL[b.dataset.step](); b.classList.add("done"); }
+  catch (err) { status(`demo step failed: ${err.message}`); }
+  finally { b.classList.remove("running"); }
+}));
+$("#reset").addEventListener("click", () => { unlockAudio(); resetDemo().catch((err) => status(`reset failed: ${err.message}`)); });
+$("#drill-close").addEventListener("click", hideDrill);
 $("#hw-snap").addEventListener("click", async () => {
   unlockAudio();
   if (!hwStream) return openHomework(); // after a check: the camera comes back for the next photo
@@ -657,11 +883,18 @@ $("#hw-sample").addEventListener("click", async () => {
   checkHomework(r.ok ? await r.blob() : null);
 });
 $("#mic").addEventListener("click", () => { unlockAudio(); conversation = !conversation; conversation ? listen() : stopListening(); });
-$("#say").addEventListener("submit", (e) => { e.preventDefault(); unlockAudio(); const t = $("#text").value; $("#text").value = ""; handle(t); });
+$("#say").addEventListener("submit", (e) => { e.preventDefault(); unlockAudio(); stopListening(); const t = $("#text").value; $("#text").value = ""; handle(t); });
 $("#parent-home").addEventListener("click", () => { unlockAudio(); parentArrives(); });
 
-// Idle life: a small fidget now and then when nobody is talking.
-setInterval(() => { if (ready && !busy && Math.random() < 0.35) playMotion("idle"); }, 11000);
+// Idle life: now and then, when nobody is talking, a fidget, a glance or a small smile (never on a worried day).
+let lastAlert = 0;
+setInterval(() => {
+  if (!ready || busy || !$("#drill").hidden || Date.now() - lastAlert < 120000) return;
+  const r = Math.random();
+  if (r < 0.3) playMotion("idle");
+  else if (r < 0.45) { look(Math.random() < 0.5 ? "up" : "down", 0.3); setTimeout(() => look(null), 900); }
+  else if (r < 0.6) { expression("happy", 0.25); setTimeout(() => { if (!busy) clearFace(); }, 1400); }
+}, 7000);
 
 await ensureLogin("tablet"); // the family passcode, once per device (rule A10)
 cfg = await api("/api/config");

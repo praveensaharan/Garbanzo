@@ -36,7 +36,9 @@ Output JSON only, matching the schema:
 GREETING_HINT = (
     "{name} has just come home (event: arrived_home). Greet {name} by name with real warmth (emotion joy or excitement). "
     "If there are relay messages from {parent}, pass them on first (say they are from {parent}; for a voice message say there is one to listen to). "
-    "Then ask about the most important open thread, if any."
+    "Then ask about the most important open thread, if any. "
+    "If `weather` is in the context, you may add a few words about it (rain: did you get wet; very hot: drink some "
+    "water; cold: warm up). If a routine fact matches `weekday` (e.g. piano on Thursday), you may mention it."
 )
 
 HOMEWORK_HINT = (

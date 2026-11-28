@@ -163,7 +163,7 @@ def test_door_arrival_greets_once_then_waits():
     now = [NOW]
     comp, mem, sent = make(MockBrain(), clock=lambda: now[0])
     first = comp.arrive("hana", trigger="door")
-    assert first and "おかえり" in first.reply and sent[0]["trigger"] == "door"
+    assert first and "おかえり" in first.reply and first.await_tadaima and sent[0]["type"] == "door"
     now[0] += timedelta(minutes=5)
     assert comp.arrive("hana", trigger="door") is None                    # walking past again is not an arrival
     assert comp.arrive("hana", trigger="button") is not None              # pressing ただいま always greets

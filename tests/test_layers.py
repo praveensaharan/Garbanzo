@@ -7,9 +7,9 @@ PACKAGE = Path(__file__).resolve().parents[1] / "okaeri"
 
 LAYER = {  # higher number = higher layer
     # 0 · core: decisions in plain code, no network (rules A2, A3)
-    "config": 0, "safety": 0, "director": 0, "memory": 0, "alerts": 0, "usage": 0, "guard_policy": 0, "homework": 0, "song": 0, "auth": 0, "moves": 0,
+    "config": 0, "safety": 0, "director": 0, "memory": 0, "alerts": 0, "usage": 0, "guard_policy": 0, "homework": 0, "song": 0, "auth": 0, "moves": 0, "practice": 0,
     # 1 · adapters and content: one place per outside service (rule A1)
-    "prompts": 1, "brain": 1, "voice": 1, "ears": 1, "perxona": 1, "guards": 1, "guard": 1, "seed": 1, "music": 1,
+    "prompts": 1, "brain": 1, "voice": 1, "ears": 1, "perxona": 1, "guards": 1, "guard": 1, "seed": 1, "music": 1, "weather": 1,
     # 2 · the companion: orchestrates a turn, talks to the model only through `brain`
     "companion": 2,
     # 3 · the web app wires everything together
