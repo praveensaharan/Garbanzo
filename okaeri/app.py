@@ -285,7 +285,10 @@ def build(settings: cfg.Settings | None = None, music: Music | None = None) -> F
         if role not in auth.ROLES:
             raise HTTPException(400, "role must be tablet or parent")
         if not _allowed(request, role):
-            raise HTTPException(401, _refusal())
+            body = {"detail": _refusal()}
+            if settings.demo_open and settings.passcode:   # a public demo with a made-up family: say the passcode
+                body["demo_passcode"] = settings.passcode
+            return JSONResponse(body, status_code=401)
         return {"role": role, "passcode": bool(settings.passcode)}
 
     # pages ------------------------------------------------------------------
@@ -300,6 +303,17 @@ def build(settings: cfg.Settings | None = None, music: Music | None = None) -> F
     @app.get("/parent")
     def parent():
         return FileResponse(WEB / "parent.html")
+
+    @app.get("/demo")
+    def judge_view(request: Request):
+        """The judge view: the tablet and Mom's phone side by side (one passcode covers both). In a public demo
+        (OKAERI_DEMO_OPEN=1) it opens with no typing: the page itself carries parent access for this browser."""
+        resp = FileResponse(WEB / "demo.html")
+        if settings.demo_open and settings.passcode:
+            https = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
+            resp.set_cookie(auth.COOKIE["parent"], auth.token(settings.passcode, "parent"), max_age=auth.MAX_AGE_S,
+                            httponly=True, samesite="strict", secure=https, path="/")
+        return resp
 
     # config and health --------------------------------------------------------
     @app.get("/api/config")

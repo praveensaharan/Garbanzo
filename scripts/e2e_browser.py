@@ -67,6 +67,7 @@ async def main() -> int:
         if not ready:
             problems.append("avatar never reached Ready (check keys, avatar/scene IDs, presenter URL)")
         else:
+            await tablet.locator("#more").evaluate("d => d.open = true")  # the manual controls are folded away
             await tablet.click("#door")  # speaks first: the door watcher, not the ただいま button
             await tablet.wait_for_timeout(12000)
             try:

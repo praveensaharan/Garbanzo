@@ -59,7 +59,7 @@
 
 ## 2. The current page
 
-![The current home page is a quiet cream page: a headline beside one screenshot of the chick, then four tabs, a pair, a list of rules and a closing band](../.hallmark/shots/localhost-8200-1440x900.png)
+The page before this redesign is in git history: `git show e5a134e:web/home.html`.
 
 The current page (Hallmark, 2026-11-21, `okaeri-home-v1`) has six blocks: a hero, a four-tab switcher, the child's words beside the parent's alert, six rules in rows, a closing band with the memory book, and a colophon.
 

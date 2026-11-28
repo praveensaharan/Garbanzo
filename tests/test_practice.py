@@ -294,3 +294,9 @@ def test_demo_reset_gives_the_next_judge_a_fresh_afternoon(client):
     assert again.get("await_tadaima") is True                     # the door greets again
     home = client.post("/api/turn", json={"child_id": "hana", "text": "ただいま"}).json()
     assert "プリン" in home["reply"]                               # Mom's note is back
+
+
+def test_judge_view_shows_the_tablet_and_moms_phone_side_by_side(client):
+    page = client.get("/demo")
+    assert page.status_code == 200 and 'id="tablet"' in page.text and 'id="phone"' in page.text
+    assert 'ensureLogin("parent")' in page.text      # one passcode: parent access covers the tablet

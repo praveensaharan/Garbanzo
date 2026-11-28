@@ -100,7 +100,7 @@ function whenReady(ms = 90000) {
 
 async function wake() {
   $("#start").hidden = true;
-  $("#live").hidden = $("#say").hidden = $("#demo").hidden = $("#rail").hidden = false;
+  $("#rail").hidden = $("#quick").hidden = $("#more").hidden = $("#notice").hidden = false;
   if (testFace) {   // automated UI tests only (?face=drawn): never reached by a family or a judge
     face.hidden = false;
     face.dataset.emotion = "joy";
@@ -275,7 +275,7 @@ function soft() {
 
 // The door watcher can't tell who came in, so its greeting is a plain おかえり: the name, Mom's note and yesterday's
 // story wait until the child answers ただいま (by voice or the button). The ear opens once to catch it (S16).
-async function arrive(trigger = "button") {
+async function arrive(trigger = "button", listenAfter = true) {
   if (busy && !(await whenIdle())) return;
   busy = true;
   stopDoor();
@@ -294,7 +294,7 @@ async function arrive(trigger = "button") {
   finally { busy = false; presenter.setThinking?.(false); }
   if (waiting) {
     banner("「ただいま」って いってね", 8000);
-    listen();
+    if (listenAfter) listen();   // the real door: open the ear for ただいま (the demo script taps step 2 instead)
   }
 }
 
@@ -751,8 +751,20 @@ async function sampleHomework() {
   await checkHomework(r.ok ? await r.blob() : null);
 }
 
+// What to notice at each beat (for judges): one plain sentence on why the moment matters.
+const NOTICE = {
+  door: "Someone walks in. Movement can't tell a child from a stranger, so the chick says a plain おかえり: no name, no Mom's note. Mom's phone only hears \"someone came in\".",
+  tadaima: "Hana answers ただいま. Now it greets her by name, passes on Mom's note and asks about yesterday's quarrel. Mom's phone: \"Hana got home\".",
+  frog: "A happy moment. It's kept for tonight: the pickup summary tells Mom what to ask about, and it can go into today's song.",
+  homework: "The model only reads the sheet. Code works out every answer, marks it and writes the hint, never the answer. Mom's phone: the score and what to practise.",
+  practice: "Home-alone practice: the intercom rings. Scripted and marked by code, not the model. Tap a wrong answer first: the chick explains, and Mom's phone gets the first pick.",
+  pushed: "A worry. The camera moves in and the face softens before it answers, and it says it will tell Mom. Mom's phone gets the kind of thing and the time, never her words.",
+  parent: "Mom gets home. A summary from the day's log (code checks every time it mentions), then today's song from the happy moments, sung by Eleven Music.",
+};
+const notice = (html) => { $("#notice").innerHTML = html; };
+
 const RAIL = {
-  door: () => arrive("door"),
+  door: () => arrive("door", false),
   tadaima: () => handle("ただいま！"),
   frog: () => handle("きょう ずこうで カエルの えを かいたよ！"),
   homework: sampleHomework,
@@ -769,6 +781,7 @@ async function resetDemo() {
   closeHomework();
   $("#log").replaceChildren();
   document.querySelectorAll("#rail [data-step]").forEach((b) => b.classList.remove("done"));
+  notice("A fresh afternoon: 3:40 p.m., Hana lets herself into an empty flat. Tap <b>1</b> to begin.");
   banner("あたらしい ごごが はじまるよ (a fresh afternoon)", 3000);
   status(ready ? "Avatar ready" : "Ready", "the demo family is back to the start of the afternoon");
 }
@@ -857,7 +870,13 @@ document.querySelectorAll("#rail [data-step]").forEach((b) => b.addEventListener
   unlockAudio();
   audioContext();
   b.classList.add("running");
-  try { await RAIL[b.dataset.step](); b.classList.add("done"); }
+  notice(`<b>${b.textContent.split(" · ")[0]}.</b> ${NOTICE[b.dataset.step]}`);
+  try {
+    await RAIL[b.dataset.step]();
+    b.classList.add("done");
+    const next = b.nextElementSibling;
+    if (next?.dataset.step) $("#notice").insertAdjacentHTML("beforeend", ` <span class="next">Next: tap <b>${next.textContent.split(" · ")[0]}</b>.</span>`);
+  }
   catch (err) { status(`demo step failed: ${err.message}`); }
   finally { b.classList.remove("running"); }
 }));

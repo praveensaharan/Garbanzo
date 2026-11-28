@@ -58,7 +58,7 @@ Use Chrome. Press **Start**. The Perxona chick is always the face: it loads with
 
 The camera needs a secure page: `localhost`, or https once deployed. `?door=0.04` makes the door watcher more sensitive (the default share of moving pixels is 0.07).
 
-**Using a phone or another device:** set a family passcode first, e.g. `OKAERI_PASSCODE='pick-8-or-more-characters' ./run.sh`. Each device asks for it once. Without one, the server refuses every device except this computer, and a tunnel to this computer counts as another device.
+**Using a phone or another device:** set a family passcode first, e.g. `OKAERI_PASSCODE='pick-8-or-more-characters' ./run.sh`. Each device asks for it once. Without one, the server refuses every device except this computer, and a tunnel to this computer counts as another device. **For a public demo** also set `OKAERI_DEMO_OPEN=1`: the judge view `/demo` (the tablet and Mom's phone side by side) opens with no typing, and every login card shows the passcode, filled in. Never set it for a real family.
 
 **Keys:** read from `okaeri/.env` (non-secret IDs: avatar, scene, voice), then `~/ideas/.env` (the sponsor keys). See [.env.example](.env.example) for every setting. With no keys at all, everything still runs on the mock brain, the drawn face and the browser's voice.
 

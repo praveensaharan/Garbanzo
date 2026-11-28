@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Okaeri</title>
   <meta name="description" content="Okaeri greets your child at the door after school, listens to their day and keeps you posted with alerts, never transcripts.">
+  <meta name="theme-color" content="#FFC94A">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/static/icons/icon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body class="tablet">
@@ -54,41 +59,49 @@
     </div>
 
     <section class="controls" id="controls">
+      <!-- What to notice: one plain sentence per beat, so a judge sees why each moment matters. -->
+      <p id="notice" class="notice" aria-live="polite" hidden>3:40 p.m. Hana, 8, lets herself into an empty flat. Tap <b>1</b> to begin.</p>
       <!-- The demo script: each beat is one tap, so a judge can try the whole afternoon with no camera, mic or worksheet. -->
       <div class="row rail" id="rail" role="group" aria-label="Demo script" hidden>
         <span class="rail-label">Try it</span>
-        <button type="button" data-step="door" title="Someone walks in: the chick speaks first, but nothing personal">1 · Someone comes in</button>
-        <button type="button" data-step="tadaima" title="The child answers: now the name, Mom's note and yesterday's story">2 · 「ただいま」</button>
-        <button type="button" data-step="frog" title="A happy moment: it's remembered for tonight and today's song">3 · 「カエルの えを かいたよ」</button>
-        <button type="button" data-step="homework" title="The sample worksheet: code marks every sum and gives a hint, never the answer">4 · Homework (sample sheet)</button>
-        <button type="button" data-step="practice" title="The intercom rings: the child picks what to do; code marks it">5 · Intercom practice</button>
-        <button type="button" data-step="pushed" title="A worry: the face softens, and the parent phone gets an alert, never the words">6 · 「おされた」</button>
-        <button type="button" data-step="parent" title="Pickup: a summary for the parent, then today's song">7 · Parent arrives + song</button>
+        <button type="button" data-step="door">1 · Someone comes in</button>
+        <button type="button" data-step="tadaima">2 · 「ただいま」</button>
+        <button type="button" data-step="frog">3 · 「カエルの えを かいたよ」</button>
+        <button type="button" data-step="homework">4 · Homework (sample sheet)</button>
+        <button type="button" data-step="practice">5 · Intercom practice</button>
+        <button type="button" data-step="pushed">6 · 「おされた」</button>
+        <button type="button" data-step="parent">7 · Parent arrives + song</button>
       </div>
-      <div class="row" id="live" hidden>
-        <select id="child" aria-label="Child"></select>
-        <button id="door" class="big" type="button" aria-pressed="false" title="Okaeri greets whoever comes in first; the camera stays on the tablet"><svg class="i" aria-hidden="true"><use href="#i-door"/></svg><span>Watch the door</span></button>
-        <button id="home" class="big" type="button"><svg class="i" aria-hidden="true"><use href="#i-backpack"/></svg>ただいま (I’m home)</button>
-        <button id="mic" class="big" type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg>Talk</button>
-        <button id="hw" class="big" type="button" aria-expanded="false" aria-controls="hw-panel"><svg class="i" aria-hidden="true"><use href="#i-pencil"/></svg>しゅくだい (Homework)</button>
-        <button id="drill-btn" class="big" type="button" title="Practise what to do when the intercom rings, a stranger phones, or you come in: scripted, marked by code"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg>るすばん れんしゅう (Home-alone practice)</button>
-        <button id="move-btn" class="big" type="button" title="The coach shows each move; the camera only measures movement, on the tablet"><svg class="i" aria-hidden="true"><use href="#i-move"/></svg>うんどう (Exercise)</button>
-        <select id="lang" aria-label="Language">
-          <option value="ja-JP">日本語</option>
-          <option value="en-US">English</option>
-        </select>
-      </div>
-      <form id="say" class="row" hidden>
-        <input id="text" autocomplete="off" aria-label="What the child says" placeholder="type what the child says…">
-        <button>Send</button>
-      </form>
-      <div class="row demo" id="demo" hidden>
-        <button id="parent-home" type="button" title="Demo time jump: the parent arrives"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>Parent arrives</button>
+      <div class="row quick" id="quick" hidden>
+        <button id="mic" type="button" aria-pressed="false" title="Speak to the chick (Japanese works best)"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg>Talk to the chick</button>
         <button id="reset" type="button" title="Wipe today and start the demo afternoon again">Start the afternoon again</button>
-        <label><input type="checkbox" id="soft-tired"> tired voice</label>
-        <label><input type="checkbox" id="soft-frown"> frown</label>
-        <label id="door-meter" hidden>door <meter id="door-level" min="0" max="0.2" low="0.07" high="0.07" value="0"></meter></label>
       </div>
+      <!-- Everything else, by hand: the door camera, a real homework photo, typing as the child. -->
+      <details class="more" id="more" hidden>
+        <summary>More controls: door camera, homework photo, typing as the child</summary>
+        <div class="row" id="live">
+          <select id="child" aria-label="Child"></select>
+          <button id="door" type="button" aria-pressed="false" title="Okaeri greets whoever comes in first; the camera stays on the tablet"><svg class="i" aria-hidden="true"><use href="#i-door"/></svg><span>Watch the door</span></button>
+          <button id="home" type="button"><svg class="i" aria-hidden="true"><use href="#i-backpack"/></svg>ただいま (I’m home)</button>
+          <button id="hw" type="button" aria-expanded="false" aria-controls="hw-panel"><svg class="i" aria-hidden="true"><use href="#i-pencil"/></svg>しゅくだい (Homework)</button>
+          <button id="drill-btn" type="button" title="Practise what to do when the intercom rings, a stranger phones, or you come in: scripted, marked by code"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg>るすばん れんしゅう</button>
+          <button id="move-btn" type="button" title="The coach shows each move; the camera only measures movement, on the tablet"><svg class="i" aria-hidden="true"><use href="#i-move"/></svg>うんどう (Exercise)</button>
+          <select id="lang" aria-label="Language">
+            <option value="ja-JP">日本語</option>
+            <option value="en-US">English</option>
+          </select>
+        </div>
+        <form id="say" class="row">
+          <input id="text" autocomplete="off" aria-label="What the child says" placeholder="type what the child says…">
+          <button>Send</button>
+        </form>
+        <div class="row demo" id="demo">
+          <button id="parent-home" type="button" title="Demo time jump: the parent arrives"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>Parent arrives</button>
+          <label><input type="checkbox" id="soft-tired"> tired voice</label>
+          <label><input type="checkbox" id="soft-frown"> frown</label>
+          <label id="door-meter" hidden>door <meter id="door-level" min="0" max="0.2" low="0.07" high="0.07" value="0"></meter></label>
+        </div>
+      </details>
     </section>
 
     <section id="hw-panel" class="hw" hidden aria-label="Homework check">

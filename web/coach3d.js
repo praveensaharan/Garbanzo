@@ -41,11 +41,11 @@ export async function createCoach(host, { vrmUrl = "/static/avatars/coach.vrm", 
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     const vFov = THREE.MathUtils.degToRad(camera.fov);
-    const needH = height * 1.28;
+    const needH = height * 1.5;  // headroom for arms stretched up
     const needW = height * 0.95 / camera.aspect;
     const dist = Math.max(needH, needW) / (2 * Math.tan(vFov / 2));
-    camera.position.set(0, centreY + height * 0.02, dist);
-    camera.lookAt(0, centreY - height * 0.02, 0);
+    camera.position.set(0, centreY + height * 0.1, dist);
+    camera.lookAt(0, centreY + height * 0.06, 0);
     camera.updateProjectionMatrix();
   };
   host.prepend(renderer.domElement);

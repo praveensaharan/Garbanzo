@@ -112,3 +112,25 @@ def test_with_no_passcode_only_this_computer_is_answered(make):
 def test_with_a_passcode_set_even_this_computer_must_log_in(make):
     with make(PASS, client=LOCAL) as c:
         assert c.get("/api/parent/memory/hana").status_code == 401
+
+
+def test_a_public_demo_opens_the_judge_view_and_shows_the_passcode(tmp_path, monkeypatch):
+    for key in ("GEMINI_API_KEY", "ELEVENLABS_API_KEY", "PERXONA_CONNECT_PUBLISHABLE_KEY", "OKAERI_LLM"):
+        monkeypatch.delenv(key, raising=False)
+    settings = replace(cfg.load(tmp_path / "none.env"), llm_provider="mock", db_path=tmp_path / "t.db",
+                       audio_dir=tmp_path / "audio", ledger_path=tmp_path / "usage.jsonl", eleven_api_key="",
+                       perxona_publishable="", guard_url="", passcode=PASS, demo_open=True)
+    with TestClient(build(settings), client=REMOTE) as c:
+        refused = c.get("/api/whoami?role=tablet")
+        assert refused.status_code == 401 and refused.json()["demo_passcode"] == PASS   # shown on the login card
+        c.get("/demo")                                    # the judge view carries parent access: no typing
+        assert c.get("/api/whoami?role=parent").status_code == 200
+        assert c.post("/api/arrive", json={"child_id": "hana"}).status_code == 200
+
+
+def test_a_family_install_never_shows_the_passcode_or_opens_by_itself(make):
+    with make(PASS) as c:
+        refused = c.get("/api/whoami?role=tablet")
+        assert refused.status_code == 401 and "demo_passcode" not in refused.json()
+        c.get("/demo")
+        assert c.get("/api/whoami?role=parent").status_code == 401

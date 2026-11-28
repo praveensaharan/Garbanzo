@@ -17,7 +17,7 @@ export async function ensureLogin(role) {
     return; // offline: the page shows its own connection errors
   }
   if (r.ok) return;
-  const { detail = "" } = await r.json().catch(() => ({}));
+  const { detail = "", demo_passcode: demoPasscode = "" } = await r.json().catch(() => ({}));
   const noPasscode = detail.includes("OKAERI_PASSCODE");
 
   return new Promise((resolve) => {
@@ -37,6 +37,14 @@ export async function ensureLogin(role) {
     const error = form.querySelector(".login-error");
     form.querySelector(".hint").textContent = noPasscode ? detail : ASK[role];
     input.disabled = button.disabled = noPasscode;
+    if (demoPasscode) {   // a public demo with a made-up family: the passcode is shown and filled in
+      const note = Object.assign(document.createElement("p"), { className: "demo-pass" });
+      note.innerHTML = `This is a demo with a made-up family. The demo passcode is <b></b>: it's filled in, just press Unlock.`;
+      note.querySelector("b").textContent = demoPasscode;
+      form.querySelector(".hint").after(note);
+      input.type = "text";
+      input.value = demoPasscode;
+    }
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
