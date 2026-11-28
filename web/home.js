@@ -432,17 +432,17 @@ function song() {
 // ───────────────────────────────────────────────────── 06 how it works: send a turn through
 const RUNS = {
   ordinary: {
-    path: ["in", "ears", "flags", "brain", "keys", "director", "out"], skip: [],
+    path: ["ears", "flags", "brain", "keys", "out"], skip: [],
     face: "joy", title: "An ordinary turn",
     text: "No flag. The brain suggests joy and code allows it: the voice gets [happy], the face gets joy, and the frog goes in the memory book.",
   },
   worry: {
-    path: ["in", "ears", "flags", "alert", "brain", "keys", "director", "out"], skip: [],
+    path: ["ears", "flags", "alert", "brain", "keys", "out"], skip: [],
     face: "caring", title: "A worry",
     text: "Code finds a flag first and alerts the parent: a category and a time, never the words. Whatever the brain suggested, the director picks caring, and the camera leans in.",
   },
   urgent: {
-    path: ["in", "ears", "flags", "alert", "tested", "director", "out"], skip: ["brain", "keys"],
+    path: ["ears", "flags", "alert", "tested", "out"], skip: ["brain", "keys"],
     face: "caring", title: "Urgent",
     text: "A stranger at the door skips the model entirely. A fixed, tested line tells the child what to do, the parent is alerted at once, and the face is caring.",
   },
@@ -457,7 +457,7 @@ function how() {
   const go = async (name) => {
     const r = RUNS[name], me = ++run;
     tabs.forEach((t) => { const on = t.dataset.run === name; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
-    $$(".node", lane).forEach((n) => n.classList.remove("lit", "skip"));
+    $$(".step", lane).forEach((n) => n.classList.remove("lit", "skip"));
     r.skip.forEach((n) => node(n)?.classList.add("skip"));
     title.textContent = r.title; text.textContent = r.text;
     face.src = `/static/img/chick/chick-emotion-${r.face}.webp`;

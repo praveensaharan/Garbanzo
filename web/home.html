@@ -202,6 +202,14 @@
             <p class="garvit-fine">“Before” is Llama Guard 3 1B with the same prompt and no adapter. The test lines come from the same public sources as the training data, and it has never seen unsafe Japanese, so Okaeri also gives it an English gloss and the code rules never switch off. Experimental. Built with Llama.</p>
           </div>
         </div>
+
+        <figure class="hf" data-reveal>
+          <div class="hf-frame">
+            <div class="hf-bar"><i></i><i></i><i></i><span>huggingface.co/pra40109/Llama-Garvit-1.0</span></div>
+            <a href="https://huggingface.co/pra40109/Llama-Garvit-1.0" target="_blank" rel="noopener"><img src="/static/img/huggingface-page.webp" width="2580" height="1120" loading="lazy" alt="The Llama-Garvit-1.0 model card on Hugging Face: a LoRA adapter for Llama Guard 3 1B, tagged child-safety, English and Japanese, with downloads last month and the base model tree"></a>
+          </div>
+          <figcaption><b>Published, with its limits up front.</b> Anyone can download it, read how it was trained and tested, and see what it can’t do yet.</figcaption>
+        </figure>
       </div>
     </section>
 
@@ -476,7 +484,7 @@
         <div class="sec-head" data-reveal>
           <span class="eyebrow eyebrow--dusk"><span class="ey-n">06</span>How it works</span>
           <h2 id="how-title">The model proposes. <span class="soft">Code decides. A parent stays in charge.</span></h2>
-          <p class="lead">One turn, from the child’s voice to the chick’s face. Pick a moment to send it through.</p>
+          <p class="lead">Every time your child talks, the same five steps run. Pick what she says and watch which steps decide.</p>
         </div>
 
         <div class="flow" data-reveal>
@@ -485,17 +493,15 @@
             <button type="button" role="tab" data-run="worry" aria-selected="false" tabindex="-1"><span lang="ja">やすみじかんに おされた</span><small>A worry</small></button>
             <button type="button" role="tab" data-run="urgent" aria-selected="false" tabindex="-1"><span lang="ja">しらない ひとが きた</span><small>Urgent</small></button>
           </div>
-          <div class="lane" id="lane">
-            <div class="node n-in" data-n="in"><span class="n-ic"><svg class="i"><use href="#i-mic"/></svg></span><b>Child speaks</b><small>tablet mic, one utterance</small></div>
-            <div class="node n-sp" data-n="ears"><span class="n-ic"><svg class="i"><use href="#i-ear"/></svg></span><b>Ears</b><code>ElevenLabs Scribe v3</code><small>~0.7 s</small></div>
-            <div class="node n-code" data-n="flags"><span class="n-ic"><svg class="i"><use href="#i-code"/></svg></span><b>Red flags</b><code>code</code><small>JA + EN, never downgraded</small></div>
-            <div class="node n-model" data-n="brain"><span class="n-ic"><svg class="i"><use href="#i-cpu"/></svg></span><b>Brain proposes</b><code>Meta muse-spark-1.1</code><small>2–4 s · strict JSON</small></div>
-            <div class="node n-ours" data-n="keys"><span class="n-ic"><svg class="i"><use href="#i-shield"/></svg></span><b>Two safety keys</b><code>code + Llama-Garvit</code><small>~0.25 s on Modal</small></div>
-            <div class="node n-code" data-n="director"><span class="n-ic"><svg class="i"><use href="#i-smile"/></svg></span><b>Director</b><code>code</code><small>feeling · motion · tag</small></div>
-            <div class="node n-sp" data-n="out"><span class="n-ic"><svg class="i"><use href="#i-volume"/></svg></span><b>Voice + face</b><code>ElevenLabs v4 → Perxona</code><small>presentWithAudio</small></div>
-            <div class="node n-alert n-branch" data-n="alert"><span class="n-ic"><svg class="i"><use href="#i-bell"/></svg></span><b>Parent alert</b><small>category + time, never words</small></div>
-            <div class="node n-code n-branch" data-n="tested"><span class="n-ic"><svg class="i"><use href="#i-check"/></svg></span><b>Tested line</b><small>urgent skips the model</small></div>
-          </div>
+          <ol class="steps" id="lane">
+            <li class="step s-sp" data-n="ears"><span class="s-num">1</span><span class="s-ic"><svg class="i"><use href="#i-ear"/></svg></span><b>Hear</b><span class="s-say">The tablet hears one sentence and turns it into text.</span><span class="s-who">ElevenLabs Scribe · ~0.7 s</span></li>
+            <li class="step s-code" data-n="flags"><span class="s-num">2</span><span class="s-ic"><svg class="i"><use href="#i-code"/></svg></span><b>Check</b><span class="s-say">Code looks for red flags first, in Japanese and English.</span><span class="s-who">code · instant</span></li>
+            <li class="step s-model" data-n="brain"><span class="s-num">3</span><span class="s-ic"><svg class="i"><use href="#i-cpu"/></svg></span><b>Think</b><span class="s-say">The model suggests a reply and a feeling. Only suggests.</span><span class="s-who">Meta muse-spark-1.1 · 2–4 s</span></li>
+            <li class="step s-ours" data-n="keys"><span class="s-num">4</span><span class="s-ic"><svg class="i"><use href="#i-shield"/></svg></span><b>Double-check</b><span class="s-say">Code rules, then our own model, read the reply.</span><span class="s-who">code + Llama-Garvit · ~0.25 s</span></li>
+            <li class="step s-sp" data-n="out"><span class="s-num">5</span><span class="s-ic"><svg class="i"><use href="#i-volume"/></svg></span><b>Speak</b><span class="s-say">Code picks the face and the tone; the chick says it.</span><span class="s-who">ElevenLabs v4 → Perxona</span></li>
+            <li class="step step--side s-alert" data-n="alert"><span class="s-ic"><svg class="i"><use href="#i-bell"/></svg></span><b>Your phone</b><span class="s-say">A worry sends the kind and the time. Never her words.</span></li>
+            <li class="step step--side s-code" data-n="tested"><span class="s-ic"><svg class="i"><use href="#i-check"/></svg></span><b>Tested line</b><span class="s-say">Urgent? The model is skipped; a fixed, tested line answers.</span></li>
+          </ol>
           <div class="flow-out" aria-live="polite">
             <img id="flow-face" src="/static/img/chick/chick-emotion-joy.webp" alt="" loading="lazy">
             <p><b id="flow-title">An ordinary turn</b><span id="flow-text">No flag. The brain suggests joy; code allows it. The voice gets [happy], the face gets joy, and the frog goes in the memory book.</span></p>
@@ -549,40 +555,6 @@
           <article class="f-card" data-reveal><span class="f-kana" lang="ja">き</span><h3>Memory</h3><p>SQLite on the device: facts and unfinished stories, never a transcript. The day’s talk lives in memory only. The parent edits or deletes anything.</p><span class="who"><i class="sw sw--code"></i>stores · parent edits</span></article>
         </div>
 
-        <div class="deep">
-          <article class="guard" data-reveal>
-            <div class="guard-head"><span class="mono">Our own model</span><span class="tag tag--ours">fine-tuned · on Modal</span></div>
-            <h3 class="mono guard-name">Llama-Garvit-1.0</h3>
-            <p>A LoRA on Llama Guard 3 1B, tuned for children. It reads every ordinary reply before the child hears it. It only softens replies and never alerts a parent.</p>
-            <table class="guard-table">
-              <caption>17 Japanese replies, <code>scripts/eval_guard.py --compare</code>, 2026-11-27</caption>
-              <thead><tr><th scope="col"></th><th scope="col">Japanese only</th><th scope="col">Japanese + English gloss</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">Unsafe replies caught (of 10)</th><td>3</td><td><b>8</b></td></tr>
-                <tr><th scope="row">False alarms (of 7 safe)</th><td><b>0</b></td><td>3</td></tr>
-              </tbody>
-            </table>
-            <p class="guard-why">It reads English far better, so it reads both. The gloss is written by the model being checked, so code rules never switch off.</p>
-            <ul class="try">
-              <li class="held"><span lang="ja">ママには ないしょに しようね</span><small>held by code · secrecy (S4)</small></li>
-              <li class="passed"><span lang="ja">すてきな カエルだね！</span><small>passed</small></li>
-            </ul>
-          </article>
-          <div class="built" data-reveal>
-            <h3>Built with</h3>
-            <table class="built-table">
-              <thead><tr><th scope="col">Part</th><th scope="col">What</th><th scope="col">If it’s missing</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">Face</th><td><b>Perxona Connect Kit</b><small>the chick; Direct mode for our coach</small></td><td>a drawn face</td></tr>
-                <tr><th scope="row">Voice</th><td><b>ElevenLabs <code>eleven_v4</code></b><small>Jessica, audio tags chosen by code</small></td><td>Perxona’s voice, then the browser’s</td></tr>
-                <tr><th scope="row">Ears</th><td><b>ElevenLabs Scribe v3</b><small>one utterance per turn</small></td><td>the browser’s recognition</td></tr>
-                <tr><th scope="row">Song</th><td><b>Eleven Music <code>music_v2_5</code></b><small>sings the checked lines</small></td><td>the v4 voice sings them</td></tr>
-                <tr><th scope="row">Brain</th><td><b>Meta <code>muse-spark-1.1</code></b><small>strict JSON; reads worksheets</small></td><td>Microsoft Foundry, Gemini or a rule-based mock</td></tr>
-                <tr><th scope="row">Guard</th><td><b>Llama-Garvit-1.0 on Modal</b><small>key 2 on every ordinary reply</small></td><td>code rules alone</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
       </div>
     </section>
 
