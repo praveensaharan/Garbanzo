@@ -2,7 +2,7 @@
 
 ## 1. おかえり
 
-Hi, I'm building Okaeri. A child comes home from school, and the first face they see is this chick on a tablet by the front door. It says おかえり, it remembers their day, and it keeps the parent in the loop without ever handing over the child's words. Everything you'll see is running live: Perxona for the face, ElevenLabs for the voice and the ears, a GPT model on Microsoft Foundry for the brain, and a child-safety model we fine-tuned ourselves.
+Hi, I'm building Okaeri. A child comes home from school, and the first face they see is this chick on a tablet by the front door. It says おかえり, it remembers their day, and it keeps the parent in the loop without ever handing over the child's words. Everything you'll see is running live: Perxona for the face, ElevenLabs for the voice and the ears, Meta's muse-spark model for the brain, and a child-safety model we fine-tuned ourselves.
 
 ## 2. 3:40 p.m. The key turns. Nobody is home.
 
@@ -22,7 +22,7 @@ The avatar should be the point, so Okaeri speaks first. The parent taps Watch th
 
 ## 6. Homework: code does the marking
 
-Homework is where a chatbot would be dangerous: language models get sums wrong, and a companion that teaches a child a wrong answer is worse than none. So the model's job is only to read. Hana holds the worksheet up to the camera. The Foundry model transcribes each problem and what Hana wrote, in about four seconds, and solves nothing. Then code takes over. A small parser works out every answer exactly, including remainders for division, and marks each one. If it can't read an answer, it never marks it wrong. Code also writes the hint, here: take 10 from 23 and add 1. The model only writes the sentence of praise, and it never sees an answer, so it can't give one away; code checks that too. Mom's phone gets the score and the two sums to practise. We checked every problem with numbers up to 99 and all four operations: no hint ever states the answer.
+Homework is where a chatbot would be dangerous: language models get sums wrong, and a companion that teaches a child a wrong answer is worse than none. So the model's job is only to read. Hana holds the worksheet up to the camera. The model transcribes each problem and what Hana wrote, in about four seconds, and solves nothing. Then code takes over. A small parser works out every answer exactly, including remainders for division, and marks each one. If it can't read an answer, it never marks it wrong. Code also writes the hint, here: take 10 from 23 and add 1. The model only writes the sentence of praise, and it never sees an answer, so it can't give one away; code checks that too. Mom's phone gets the score and the two sums to practise. We checked every problem with numbers up to 99 and all four operations: no hint ever states the answer.
 
 ## 7. Will I read what my child says? No.
 
@@ -30,7 +30,7 @@ This is the question every parent asks first, and the answer is no. On the left 
 
 ## 8. The model proposes. Code decides.
 
-Here's the whole turn. The child's voice goes to ElevenLabs Scribe. Before any model sees the text, rules in code look for red flags in Japanese and English. If it's urgent, like a stranger at the door or smoke, the model is skipped entirely: a fixed reply and an alert. Otherwise the Foundry GPT model proposes a reply, an emotion and memory updates as strict JSON. Then code checks it: the reply can't promise secrecy, the face is picked from an allow-list of thirteen emotions, and only allowed kinds of memory are kept. Then our own model, Llama-Garvit, reads the reply as a second key. Only then does ElevenLabs speak it through the Perxona chick. Any model could sit in the brain box, because the decisions that matter are made in code.
+Here's the whole turn. The child's voice goes to ElevenLabs Scribe. Before any model sees the text, rules in code look for red flags in Japanese and English. If it's urgent, like a stranger at the door or smoke, the model is skipped entirely: a fixed reply and an alert. Otherwise the brain, Meta's muse-spark model, proposes a reply, an emotion and memory updates as strict JSON. Then code checks it: the reply can't promise secrecy, the face is picked from an allow-list of thirteen emotions, and only allowed kinds of memory are kept. Then our own model, Llama-Garvit, reads the reply as a second key. Only then does ElevenLabs speak it through the Perxona chick. Any model could sit in the brain box, because the decisions that matter are made in code.
 
 ## 9. Our own model reads every reply
 
@@ -38,7 +38,7 @@ This is the part we added this week: our own fine-tuned model in the loop. Llama
 
 ## 10. Each service does one job
 
-Each service has exactly one job, behind one adapter in the code, so any of them can fail without taking the others down. Perxona is the face: the chick has sixty motions, and the emotion it shows is chosen by code from the thirteen it supports, so a worried child never gets a giggle. ElevenLabs is the voice and the ears. We picked the Jessica voice by generating the same lines with several voices and comparing them, and Scribe transcribes a seven-second clip in about 1.3 seconds. The brain is gpt5mini on Microsoft Foundry with a strict JSON schema. Our guard runs on a single L4 on Modal. If ElevenLabs is out of budget, the chick speaks with Perxona's own voice; if Scribe fails, the browser listens; if the brain fails, a fixed line keeps the turn safe.
+Each service has exactly one job, behind one adapter in the code, so any of them can fail without taking the others down. Perxona is the face: the chick has sixty motions, and the emotion it shows is chosen by code from the thirteen it supports, so a worried child never gets a giggle. ElevenLabs is the voice and the ears. We picked the Jessica voice by generating the same lines with several voices and comparing them, and Scribe transcribes a seven-second clip in about 1.3 seconds. The brain is Meta's muse-spark-1.1 with a strict JSON schema. Our guard runs on a single L4 on Modal. If ElevenLabs is out of budget, the chick speaks with Perxona's own voice; if Scribe fails, the browser listens; if the brain fails, a fixed line keeps the turn safe.
 
 ## 11. Promises, kept in code
 

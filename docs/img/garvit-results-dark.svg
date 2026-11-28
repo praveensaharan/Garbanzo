@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 376" width="760" height="376" role="img" aria-labelledby="t d"><title id="t">Llama-Garvit-1.0 against the base model</title><desc id="d">On 727 held-out lines: unsafe lines caught 51.9% before, 99.6% after; false alarms 2.0% before, 0.6% after; exactly the right categories 0% before, 81.5% after.</desc>
+<rect x=".5" y=".5" width="759" height="375" rx="12" fill="#0d1117" stroke="#30363d"/>
+<g font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<text x="28" y="40" font-size="18" font-weight="700" fill="#efefef">Our safety model, before and after fine-tuning</text>
+<text x="28" y="63" font-size="13" fill="#9c9c9c">727 held-out lines for ages 4 to 12 (233 unsafe, 494 safe), from the model card on Hugging Face</text>
+<rect x="28" y="82" width="12" height="12" rx="2" fill="#6e6e6e"/><text x="46" y="92" font-size="13" fill="#9c9c9c">Llama Guard 3 1B (before)</text>
+<rect x="238" y="82" width="12" height="12" rx="2" fill="#338ced"/><text x="256" y="92" font-size="13" fill="#9c9c9c">Llama-Garvit-1.0, our LoRA (after)</text>
+<line x1="462.0" y1="120" x2="462.0" y2="328" stroke="#303030" stroke-width="1"/><text x="462.0" y="344" font-size="11" fill="#9c9c9c" text-anchor="middle">50%</text>
+<line x1="662.0" y1="120" x2="662.0" y2="328" stroke="#303030" stroke-width="1"/><text x="662.0" y="344" font-size="11" fill="#9c9c9c" text-anchor="middle">100%</text>
+<line x1="262" y1="120" x2="262" y2="328" stroke="#474747" stroke-width="1"/><text x="262" y="344" font-size="11" fill="#9c9c9c" text-anchor="middle">0%</text>
+<text x="28" y="146" font-size="14" font-weight="600" fill="#efefef">Unsafe lines caught</text><text x="28" y="164" font-size="12" fill="#9c9c9c">higher is better</text>
+<path d="M262 132 h203.6 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-203.6 z" fill="#6e6e6e"/>
+<text x="477.6" y="145.5" font-size="13" fill="#9c9c9c">51.9%</text>
+<path d="M262 152 h394.4 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-394.4 z" fill="#338ced"/>
+<text x="668.4" y="165.5" font-size="13" font-weight="700" fill="#efefef">99.6%</text>
+<text x="28" y="216" font-size="14" font-weight="600" fill="#efefef">False alarms on safe lines</text><text x="28" y="234" font-size="12" fill="#9c9c9c">lower is better</text>
+<path d="M262 202 h4.0 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-4.0 z" fill="#6e6e6e"/>
+<text x="278.0" y="215.5" font-size="13" fill="#9c9c9c">2.0%</text>
+<path d="M262 222 h0.0 a2.4 2.4 0 0 1 2.4 2.4 v13.2 a2.4 2.4 0 0 1 -2.4 2.4 h-0.0 z" fill="#338ced"/>
+<text x="272.4" y="235.5" font-size="13" font-weight="700" fill="#efefef">0.6%</text>
+<text x="28" y="286" font-size="14" font-weight="600" fill="#efefef">Exactly the right categories</text><text x="28" y="304" font-size="12" fill="#9c9c9c">of the lines it caught</text>
+
+<text x="270.0" y="285.5" font-size="13" fill="#9c9c9c">0% (always answered S1)</text>
+<path d="M262 292 h322.0 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-322.0 z" fill="#338ced"/>
+<text x="596.0" y="305.5" font-size="13" font-weight="700" fill="#efefef">81.5%</text>
+</g></svg>

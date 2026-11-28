@@ -130,7 +130,7 @@ function rotate(box) {
 const HERO = {
   home: { say: "おかえり、ハナちゃん！", en: "Welcome home, Hana!", f1: ["Parent phone", "Home at 15:40"], f2: ["ElevenLabs v4", "[happy]"] },
   homework: { say: "9もん中 6もん せいかい！", en: "6 of 9 right! Here's a hint, not the answer.", f1: ["Homework · 16:05", "6 of 9 right, a hint each"], f2: ["Code marks it", "the model never sees an answer"] },
-  undou: { say: "いっしょに うごこう！", en: "Let's move together!", f1: ["うんどう · 16:30", "3 moves, counted on the tablet"], f2: ["Perxona Direct mode", "our own VRM coach"] },
+  undou: { say: "いっしょに うごこう！", en: "Let's move together!", f1: ["うんどう · 16:30", "3 moves, counted on the tablet"], f2: ["Counted on the tablet", "no picture leaves it"] },
 };
 function hero() {
   const stage = $("[data-hero]");

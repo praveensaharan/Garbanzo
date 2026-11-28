@@ -652,7 +652,49 @@ async function exercise() {
 // ── るすばん れんしゅう: practise the moments parents worry about most (S19) ───────────
 // Every line is code's (okaeri/practice.py) and code marks every pick; the model is never asked. The chime is the
 // tablet's own, after the chick says it's practice, so the child never learns to ignore (or run to) the real door.
-const SCREENS = { doorbell: "#i-person", phone: "#i-phone-call", null: "#i-lock" };
+// What the drawn screen shows for each scene: the intercom's camera, an incoming call, the lock on the door.
+const SCREENS = {
+  doorbell: `<svg class="scene" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="160" height="100" fill="#6f8a8f"/>
+    <rect y="74" width="160" height="26" fill="#56707a"/>
+    <rect x="118" y="6" width="30" height="70" rx="2" fill="#80999e"/><rect x="122" y="10" width="22" height="62" fill="#8aa4a8"/>
+    <rect x="14" y="14" width="26" height="20" rx="2" fill="#87a1a5"/>
+    <path d="M28 100 q2 -34 44 -36 q42 2 44 36z" fill="#2f4f66"/>
+    <path d="M60 66 l12 10 l12 -10" fill="none" stroke="#e9eef0" stroke-width="3"/>
+    <rect x="66" y="52" width="12" height="12" fill="#e2bf9c"/>
+    <circle cx="72" cy="42" r="15" fill="#f0d0ae"/>
+    <path d="M56 40 q0 -19 16 -19 q16 0 16 19z" fill="#2f4f66"/><rect x="70" y="33" width="27" height="5" rx="2.5" fill="#24404f"/>
+    <circle cx="66.5" cy="45" r="1.8" fill="#2b2620"/><circle cx="77.5" cy="45" r="1.8" fill="#2b2620"/>
+    <path d="M68 51 q4 2 8 0" stroke="#9c6b4e" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <rect x="88" y="66" width="34" height="27" rx="2" fill="#c99b63"/><rect x="88" y="75" width="34" height="5" fill="#e9cf9c"/>
+    <path d="M92 70 h8" stroke="#a87b45" stroke-width="2"/>
+    <circle cx="10" cy="19" r="3" fill="#e5484d"/><text x="17" y="22" font-size="9" font-family="system-ui, sans-serif" fill="#f4f7f8">LIVE</text>
+    <rect width="160" height="100" fill="url(#scene-vignette)"/>
+    <defs><radialGradient id="scene-vignette" cx=".5" cy=".5" r=".72"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient></defs>
+  </svg>`,
+  phone: `<svg class="scene" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="160" height="100" fill="#26323a"/>
+    <g transform="translate(40 50)">
+      <circle r="22" fill="#2f8f5b"/>
+      <path d="M-9 -11 c-3 0 -5 3 -4 6 c3 9 9 15 18 18 c3 1 6 -1 6 -4 l0 -4 c0 -1 -1 -2 -2 -2 l-6 -2 c-1 0 -2 0 -3 1 l-2 2 c-4 -2 -7 -5 -9 -9 l2 -2 c1 -1 1 -2 1 -3 l-2 -6 c0 -1 -1 -2 -2 -2z" fill="#fff"/>
+      <path d="M24 -14 q8 14 0 28 M30 -20 q12 20 0 40" stroke="#7fd1a2" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </g>
+    <text x="80" y="46" font-size="20" font-weight="700" font-family="system-ui, 'Hiragino Sans', sans-serif" fill="#f4f7f8">非通知</text>
+    <text x="80" y="64" font-size="9" font-family="system-ui, sans-serif" fill="#b8c4ca">No caller ID</text>
+  </svg>`,
+  null: `<svg class="scene" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="160" height="100" fill="#efe2cd"/>
+    <rect x="40" y="6" width="80" height="94" rx="3" fill="#b98652"/><rect x="46" y="12" width="68" height="88" fill="#c79563"/>
+    <rect x="94" y="36" width="14" height="30" rx="4" fill="#d9d4cb" stroke="#a29a8d" stroke-width="2"/>
+    <rect x="99.5" y="40" width="3" height="22" rx="1.5" fill="#8a8378" transform="rotate(90 101 51)"/>
+    <g transform="translate(16 64) rotate(-30)">
+      <circle r="9" fill="#e3c27a" stroke="#a8823a" stroke-width="2"/><circle r="3" fill="#efe2cd"/>
+      <path d="M9 -2 h20 v4 h-4 v4 h-4 v-4 h-12z" fill="#e3c27a" stroke="#a8823a" stroke-width="1.5"/>
+    </g>
+    <path d="M112 30 a14 14 0 0 1 0 42" stroke="#2f7550" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M108 70 l4 3 l3 -5" stroke="#2f7550" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`,
+};
 let drillPlan = null;
 let actx = null;
 
@@ -685,7 +727,7 @@ function chime(kind) {
 function showDrill(plan) {
   $("#drill-title").textContent = plan.title;
   const screen = $("#drill-screen");
-  screen.innerHTML = `<svg class="i" aria-hidden="true"><use href="${SCREENS[plan.sound] || SCREENS.null}"/></svg>`;
+  screen.innerHTML = SCREENS[plan.sound] || SCREENS.null;
   $("#drill-caller").hidden = true;
   $("#drill-choices").replaceChildren();
   $("#drill").hidden = false;

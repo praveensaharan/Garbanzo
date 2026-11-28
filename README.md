@@ -20,6 +20,8 @@
   <img alt="196 tests passing" src="https://img.shields.io/badge/tests-196%20passing-2f7550">
   <img alt="Face: Perxona Connect Kit" src="https://img.shields.io/badge/face-Perxona-e07a3f">
   <img alt="Voice, ears and music: ElevenLabs" src="https://img.shields.io/badge/voice-ElevenLabs-2b2620">
+  <a href="https://huggingface.co/pra40109/Llama-Garvit-1.0"><img alt="Our safety model on Hugging Face" src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Llama--Garvit--1.0-ffd21e"></a>
+  <a href="https://huggingface.co/pra40109/Llama-Garvit-1.0"><img alt="Downloads of our safety model in the last month" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fhuggingface.co%2Fapi%2Fmodels%2Fpra40109%2FLlama-Garvit-1.0&query=%24.downloads&label=model%20downloads%20(30%20days)&color=ffd21e"></a>
 </p>
 
 ![The demo view: the Perxona chick on the tablet at the front door, and Mom's phone at work showing an alert with the kind of thing and the time, never the child's words](docs/img/demo-view.webp)
@@ -36,6 +38,28 @@
 
 Today's tools are a text message, which is no welcome, or a camera the parent watches from work, which is surveillance. Okaeri sits in that hour, for two people: the child who wants someone to say おかえり, and the parent who wants to know *did she get home, and is anything wrong?*
 
+## Why we built it this way
+
+Each part of Okaeri answers something the research says, not a feature we wanted to try:
+
+| What the research says | So Okaeri… |
+|---|---|
+| In about 55% of working families, the child is home alone after school two or three times a week or more ([Nature](https://dime.jp/genre/2133074/)) | is there at 3:40, speaks first, and says おかえり |
+| 41.3% of parents fear a stranger learning the child is home alone ([Nature](https://dime.jp/genre/2133074/)) | says nothing personal until the child answers ただいま, and practises the intercom and a stranger's phone call with her |
+| Parents want to know *did she get home, is anything wrong*, not watch a camera feed | sends Mom the kind of thing and the time, **never the words** |
+| Common Sense Media rates AI toys "Unacceptable" for emotional attachment, data collection and unreliable answers ([Jan 2026](https://www.commonsensemedia.org/press-releases/common-sense-media-warns-against-ai-toy-companions-after-research-reveals-safety-risks)) | lets code decide: a daily limit, no recordings, homework marked by code, and a second safety model on every reply |
+| A text message is no welcome | gives the child a face that reacts to what she says |
+
+<table>
+  <tr>
+    <td align="center" width="20%"><h2>13</h2>feelings on one face<br><sub>Code picks which one · <code>okaeri/director.py</code></sub></td>
+    <td align="center" width="20%"><h2>57</h2>motions, chosen to match the words<br><sub>Perxona Connect Kit</sub></td>
+    <td align="center" width="20%"><h2>0</h2>transcripts sent to a parent<br><sub>Rule S3: alerts come from flags alone</sub></td>
+    <td align="center" width="20%"><h2>99.6%</h2>unsafe lines caught by our own model<br><sub><a href="https://huggingface.co/pra40109/Llama-Garvit-1.0">Llama-Garvit-1.0</a>, 727 held-out lines</sub></td>
+    <td align="center" width="20%"><h2>196</h2>automated tests, no network<br><sub>pytest, 2026-11-28</sub></td>
+  </tr>
+</table>
+
 ## What Okaeri does
 
 A Perxona chick on any tablet by the door (an old one is fine), and a page on the parent's phone.
@@ -50,7 +74,7 @@ A Perxona chick on any tablet by the door (an old one is fine), and a page on th
 | **Mom gets home** | Today's song, made from the day's happy moments and sung by Eleven Music | A summary from the day's log, and what to ask about tonight |
 
 <p align="center">
-  <img src="docs/img/practice.webp" width="640" alt="Home-alone practice: the chick beside a drawn intercom showing a visitor, with three choices: don't answer, open the door, or say you're on your own">
+  <img src="docs/img/practice.webp" width="640" alt="Home-alone practice: the chick beside the intercom camera showing a delivery visitor, with three choices: don't answer, open the door, or say you're on your own">
 </p>
 
 ## The house rule
@@ -194,7 +218,23 @@ The suite includes property tests for the promises above (a flag never disappear
 
 ## Our child-safety model
 
-Llama-Garvit-1.0 is our LoRA on Meta's Llama Guard 3 1B, trained for content aimed at children aged 4 to 12, served on a Modal L4. Inside Okaeri it reads each reply in Japanese and in the brain's English gloss in one request. On our latest check (`scripts/eval_guard.py --compare`, 17 Japanese replies, 2026-11-27), the gloss caught 8 of 10 unsafe replies with 3 of 7 false alarms; the Japanese alone caught 3 of 10. It reads both because the gloss is written by the model being checked.
+Llama-Garvit-1.0 is our LoRA on Meta's Llama Guard 3 1B, trained for content aimed at children aged 4 to 12, served on a Modal L4. The weights and the full model card are on [Hugging Face](https://huggingface.co/pra40109/Llama-Garvit-1.0).
+
+<p align="center">
+  <a href="https://huggingface.co/pra40109/Llama-Garvit-1.0">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/img/garvit-results-dark.svg">
+      <img src="docs/img/garvit-results-light.svg" width="760" alt="Our safety model before and after fine-tuning, on 727 held-out lines: unsafe lines caught rose from 51.9% to 99.6%, false alarms fell from 2.0% to 0.6%, and exactly the right categories rose from 0% to 81.5%">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://huggingface.co/pra40109/Llama-Garvit-1.0"><img src="docs/img/huggingface-page.webp" width="760" alt="The Llama-Garvit-1.0 page on Hugging Face: tagged Text Classification, PEFT, English, Japanese, LoRA, llama-guard and child-safety, 39 downloads last month, and a model tree showing it as an adapter on meta-llama/Llama-Guard-3-1B"></a>
+  <br><sub>The model on Hugging Face, 28 November 2026: 39 downloads in the last month. The badge at the top of this page shows the live count.</sub>
+</p>
+
+The model card is honest about its limits: it has only been tested on lines from the same sources it was trained on, and it had never seen an unsafe Japanese line, which is why Okaeri also gives it the English gloss. Inside Okaeri it reads each reply in Japanese and in the brain's English gloss in one request. On our latest check (`scripts/eval_guard.py --compare`, 17 Japanese replies, 2026-11-27), the gloss caught 8 of 10 unsafe replies with 3 of 7 false alarms; the Japanese alone caught 3 of 10. It reads both because the gloss is written by the model being checked.
 
 ```bash
 .venv/bin/modal deploy modal_apps/child_guard.py   # needs Modal secrets huggingface-secret and okaeri-guard

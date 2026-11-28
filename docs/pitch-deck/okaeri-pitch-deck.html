@@ -116,7 +116,7 @@ section.fill .push { margin-top: auto; }
 </div>
 <img class="shot in" style="--i:2; width:880px; height:507px; object-fit:contain;" src="img/tablet-arrival.webp" alt="Okaeri's chick on the tablet in a warm Japanese entrance hall">
 </div>
-<aside>Hi, I'm building Okaeri. A child comes home from school, and the first face they see is this chick on a tablet by the front door. It says おかえり, it remembers their day, and it keeps the parent in the loop without ever handing over the child's words. Everything you'll see is running live: Perxona for the face, ElevenLabs for the voice and the ears, a GPT model on Microsoft Foundry for the brain, and a child-safety model we fine-tuned ourselves.</aside>
+<aside>Hi, I'm building Okaeri. A child comes home from school, and the first face they see is this chick on a tablet by the front door. It says おかえり, it remembers their day, and it keeps the parent in the loop without ever handing over the child's words. Everything you'll see is running live: Perxona for the face, ElevenLabs for the voice and the ears, Meta's muse-spark model for the brain, and a child-safety model we fine-tuned ourselves.</aside>
 </section>
 </div>
 <div class="slide"><section id="problem" class="warm fill" data-transition="fade">
@@ -224,14 +224,14 @@ section.fill .push { margin-top: auto; }
 <div class="row" style="gap:64px; align-items:flex-start;">
 <img class="shot in" style="--i:1; width:680px; height:578px; object-fit:contain;" src="img/tablet-homework.webp" alt="The homework check on the tablet: the worksheet photo, 6 of 9 right, もういちど on two sums and まだ on a blank one">
 <div class="col grow" style="gap:28px;">
-<div class="row in" style="--i:2; gap:24px; align-items:flex-start;"><p class="step">1</p><div class="col" style="gap:4px;"><h3 class="sub" style="font-size:32px;">Foundry GPT reads the photo</h3><p class="body" style="font-size:24px;">Each sum and what Hana wrote. It solves nothing.</p></div></div>
+<div class="row in" style="--i:2; gap:24px; align-items:flex-start;"><p class="step">1</p><div class="col" style="gap:4px;"><h3 class="sub" style="font-size:32px;">The model reads the photo</h3><p class="body" style="font-size:24px;">Each sum and what Hana wrote. It solves nothing.</p></div></div>
 <div class="row in" style="--i:3; gap:24px; align-items:flex-start;"><p class="step">2</p><div class="col" style="gap:4px;"><h3 class="sub" style="font-size:32px;">Code works out every answer</h3><p class="body" style="font-size:24px;">Exact fractions, あまり for division. Unreadable is never marked wrong.</p></div></div>
 <div class="row in" style="--i:4; gap:24px; align-items:flex-start;"><p class="step">3</p><div class="col" style="gap:4px;"><h3 class="sub" style="font-size:32px;">Code writes the hint</h3><p class="body" style="font-size:24px;">「23から 10を ひいて、1を たしてみよう」. The model only cheers and never sees an answer.</p></div></div>
 <div class="row in" style="--i:5; gap:24px; align-items:flex-start;"><p class="step">4</p><div class="col" style="gap:4px;"><h3 class="sub" style="font-size:32px;">Mom gets the score</h3><p class="body" style="font-size:24px;">6 of 9 right. To practise: 23 − 9, 9 × 6.</p></div></div>
 </div>
 </div>
 <p class="label in" style="--i:6; margin-top:32px;">Checked for every problem with numbers up to 99 and + − × ÷: no hint ever states the answer.</p>
-<aside>Homework is where a chatbot would be dangerous: language models get sums wrong, and a companion that teaches a child a wrong answer is worse than none. So the model's job is only to read. Hana holds the worksheet up to the camera. The Foundry model transcribes each problem and what Hana wrote, in about four seconds, and solves nothing. Then code takes over. A small parser works out every answer exactly, including remainders for division, and marks each one. If it can't read an answer, it never marks it wrong. Code also writes the hint, here: take 10 from 23 and add 1. The model only writes the sentence of praise, and it never sees an answer, so it can't give one away; code checks that too. Mom's phone gets the score and the two sums to practise. We checked every problem with numbers up to 99 and all four operations: no hint ever states the answer.</aside>
+<aside>Homework is where a chatbot would be dangerous: language models get sums wrong, and a companion that teaches a child a wrong answer is worse than none. So the model's job is only to read. Hana holds the worksheet up to the camera. The model transcribes each problem and what Hana wrote, in about four seconds, and solves nothing. Then code takes over. A small parser works out every answer exactly, including remainders for division, and marks each one. If it can't read an answer, it never marks it wrong. Code also writes the hint, here: take 10 from 23 and add 1. The model only writes the sentence of praise, and it never sees an answer, so it can't give one away; code checks that too. Mom's phone gets the score and the two sums to practise. We checked every problem with numbers up to 99 and all four operations: no hint ever states the answer.</aside>
 </section>
 </div>
 <div class="slide"><section id="signature" class="accent" data-transition="fade">
@@ -263,7 +263,7 @@ section.fill .push { margin-top: auto; }
 <div class="arrow"><x-shape kind="arrow-right" style="background:#6A6157"></x-shape></div>
 <div class="node code"><h3>Red flags</h3><p class="label">Rules in code catch words like pushed or smoke</p></div>
 <div class="arrow"><x-shape kind="arrow-right" style="background:#6A6157"></x-shape></div>
-<div class="node"><h3>Brain</h3><p class="label">Foundry GPT proposes a reply as strict JSON</p></div>
+<div class="node"><h3>Brain</h3><p class="label">Meta muse-spark proposes a reply as strict JSON</p></div>
 <div class="arrow"><x-shape kind="arrow-right" style="background:#6A6157"></x-shape></div>
 <div class="node code"><h3>Checks</h3><p class="label">Reply safety, the face, what memory may keep</p></div>
 <div class="arrow"><x-shape kind="arrow-right" style="background:#6A6157"></x-shape></div>
@@ -286,7 +286,7 @@ section.fill .push { margin-top: auto; }
 <p class="body">The model can suggest what to remember. Code keeps only allowed kinds, and drops worries on a flagged turn.</p>
 </div>
 </div>
-<aside>Here's the whole turn. The child's voice goes to ElevenLabs Scribe. Before any model sees the text, rules in code look for red flags in Japanese and English. If it's urgent, like a stranger at the door or smoke, the model is skipped entirely: a fixed reply and an alert. Otherwise the Foundry GPT model proposes a reply, an emotion and memory updates as strict JSON. Then code checks it: the reply can't promise secrecy, the face is picked from an allow-list of thirteen emotions, and only allowed kinds of memory are kept. Then our own model, Llama-Garvit, reads the reply as a second key. Only then does ElevenLabs speak it through the Perxona chick. Any model could sit in the brain box, because the decisions that matter are made in code.</aside>
+<aside>Here's the whole turn. The child's voice goes to ElevenLabs Scribe. Before any model sees the text, rules in code look for red flags in Japanese and English. If it's urgent, like a stranger at the door or smoke, the model is skipped entirely: a fixed reply and an alert. Otherwise the brain, Meta's muse-spark model, proposes a reply, an emotion and memory updates as strict JSON. Then code checks it: the reply can't promise secrecy, the face is picked from an allow-list of thirteen emotions, and only allowed kinds of memory are kept. Then our own model, Llama-Garvit, reads the reply as a second key. Only then does ElevenLabs speak it through the Perxona chick. Any model could sit in the brain box, because the decisions that matter are made in code.</aside>
 </section>
 </div>
 <div class="slide"><section id="model" class="warm" data-transition="fade">
@@ -322,10 +322,10 @@ section.fill .push { margin-top: auto; }
 <tr><td class="who">Perxona Connect Kit</td><td class="job">The face</td><td>The chick, 60 motions. Code picks its emotion from 13.</td></tr>
 <tr><td class="who">ElevenLabs eleven_v4</td><td class="job">The voice</td><td>Jessica, chosen by measuring candidates. Code picks the audio tags.</td></tr>
 <tr><td class="who">ElevenLabs Scribe v3</td><td class="job">The ears</td><td>1.3 s to transcribe a 7 s clip.</td></tr>
-<tr><td class="who">Microsoft Foundry gpt5mini</td><td class="job">The brain</td><td>Strict JSON schema. About 2 s a turn, 4 s to read a worksheet.</td></tr>
+<tr><td class="who">Meta muse-spark-1.1</td><td class="job">The brain</td><td>Strict JSON schema. 2 to 4 s a turn; also reads worksheets.</td></tr>
 <tr><td class="who">Modal, one L4</td><td class="job">Our guard</td><td>Llama-Garvit-1.0. Scales to zero, kept warm while in use.</td></tr>
 </table>
-<aside>Each service has exactly one job, behind one adapter in the code, so any of them can fail without taking the others down. Perxona is the face: the chick has sixty motions, and the emotion it shows is chosen by code from the thirteen it supports, so a worried child never gets a giggle. ElevenLabs is the voice and the ears. We picked the Jessica voice by generating the same lines with several voices and comparing them, and Scribe transcribes a seven-second clip in about 1.3 seconds. The brain is gpt5mini on Microsoft Foundry with a strict JSON schema. Our guard runs on a single L4 on Modal. If ElevenLabs is out of budget, the chick speaks with Perxona's own voice; if Scribe fails, the browser listens; if the brain fails, a fixed line keeps the turn safe.</aside>
+<aside>Each service has exactly one job, behind one adapter in the code, so any of them can fail without taking the others down. Perxona is the face: the chick has sixty motions, and the emotion it shows is chosen by code from the thirteen it supports, so a worried child never gets a giggle. ElevenLabs is the voice and the ears. We picked the Jessica voice by generating the same lines with several voices and comparing them, and Scribe transcribes a seven-second clip in about 1.3 seconds. The brain is Meta's muse-spark-1.1 with a strict JSON schema. Our guard runs on a single L4 on Modal. If ElevenLabs is out of budget, the chick speaks with Perxona's own voice; if Scribe fails, the browser listens; if the brain fails, a fixed line keeps the turn safe.</aside>
 </section>
 </div>
 <div class="slide"><section id="trust" class="ink" data-transition="fade">

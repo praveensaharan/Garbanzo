@@ -84,7 +84,7 @@
         <a href="#garvit">Our model</a>
         <a href="#feelings">The chick</a>
         <a href="#afternoon">The afternoon</a>
-        <a href="#undou" lang="ja">うんどう</a>
+        <a href="#rusuban" lang="ja">るすばん</a>
         <a href="#safety">Safety</a>
         <a href="#how">How it works</a>
       </nav>
@@ -311,8 +311,7 @@
                   </div>
                 </div>
                 <div class="scene" data-i="3">
-                  <img class="scene-coach" src="/static/img/chick/coach-pose.webp" alt="" loading="lazy" data-fallback="/static/img/chick/chick-cheer.webp">
-                  <img class="scene-chick scene-chick--side" src="/static/img/chick/chick-cheer.webp" alt="" loading="lazy">
+                  <img class="scene-chick" src="/static/img/chick/chick-cheer.webp" alt="" loading="lazy">
                   <div class="talk">
                     <p class="b b--chick b--big"><span lang="ja">のびのび！ いち、に、さん…</span><small>Stretch up! One, two, three…</small></p>
                   </div>
@@ -366,33 +365,22 @@
       </div>
     </section>
 
-    <!-- ───────────────────────── 03 うんどう ───────────────────────── -->
-    <section class="sec" id="undou" data-time="16:30" data-theme="day" aria-labelledby="undou-title">
+    <!-- ───────────────────────── 03 るすばん れんしゅう ───────────────────────── -->
+    <section class="sec" id="rusuban" data-time="16:30" data-theme="day" aria-labelledby="rusuban-title">
       <div class="wrap undou">
         <div class="undou-text" data-reveal>
-          <span class="eyebrow"><span class="ey-t">16:30</span><span class="ey-n">03</span>Exercise time</span>
-          <h2 id="undou-title"><span class="kana k3" lang="ja">う</span><span lang="ja">んどう</span>. <span class="soft">Copy the coach. Nobody can fail.</span></h2>
-          <p class="lead">Our coach shows each move and your child copies it. The tablet counts movement on the device and keeps no picture. Effort is enough.</p>
-          <div class="moves" role="group" aria-label="Moves">
-            <!-- filled from moves.json in home.js -->
-          </div>
+          <span class="eyebrow"><span class="ey-t">16:30</span><span class="ey-n">03</span>Home-alone practice</span>
+          <h2 id="rusuban-title"><span class="kana k3" lang="ja">る</span><span lang="ja">すばん れんしゅう</span>. <span class="soft">Practise the moments parents worry about.</span></h2>
+          <p class="lead">The intercom rings, a stranger phones, the door needs locking. The chick plays the scene and your child picks what to do. A wrong pick gets a reason and another try, and you see the first pick, so you know what to go over tonight.</p>
           <ul class="ticks">
-            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Our own VRM avatar in Perxona’s Direct mode on the tablet; here it runs in your browser with three.js</span></li>
-            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Moves written in code as VRMA clips (<code>scripts/make_moves.py</code>)</span></li>
-            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>The counting voice is timed to the beat in code</span></li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Every line is written in code, and code marks every pick: the model is never asked</span></li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Built on what parents fear most: 41.3% worry a stranger will learn their child is home alone</span></li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>The rules follow the police’s and ALSOK’s advice for children home alone</span></li>
           </ul>
         </div>
-        <div class="coach-card" data-reveal>
-          <div class="coach-stage" id="coach-stage">
-            <img class="coach-poster" id="coach-poster" src="/static/img/chick/coach-pose.webp" alt="The exercise coach, ready to start" loading="lazy" data-fallback="/static/img/chick/chick-cheer.webp">
-            <button class="btn btn--sun coach-go" id="coach-go" type="button"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Start the coach</button>
-            <span class="coach-load" id="coach-load" hidden><span class="ring"></span><span id="coach-load-t">Loading the coach…</span></span>
-            <span class="coach-count" id="coach-count" aria-live="polite" lang="ja"></span>
-            <span class="coach-say" id="coach-say" lang="ja"></span>
-          </div>
-          <img class="coach-cheer" src="/static/img/chick/chick-cheer.webp" alt="" loading="lazy">
-          <span class="bubble bubble--chick coach-bubble" lang="ja">すごい！<small>Amazing!</small></span>
-        </div>
+        <figure class="coach-card" data-reveal style="margin: 0">
+          <img src="/static/img/practice.webp" width="928" height="558" loading="lazy" style="width: 100%; height: auto; border-radius: 24px; box-shadow: 0 18px 40px rgb(60 40 20 / .18)" alt="The chick on the tablet beside the intercom camera, which shows a delivery visitor, with three choices: don’t answer and wait quietly, open the door, or say you’re on your own">
+        </figure>
       </div>
     </section>
 
@@ -631,7 +619,7 @@
         </div>
         <div class="road" data-reveal>
           <span class="road-line" aria-hidden="true"><span></span></span>
-          <article class="road-col road-col--now"><h3><i class="dot"></i>Live now<small>in the demo</small></h3><ul><li>Greeting, memory and Mom’s notes</li><li>Alerts, not transcripts</li><li>Homework check, marked by code</li><li><span lang="ja">うんどう</span> with our coach</li><li>Home-alone practice</li><li>Today’s song and the memory book</li></ul></article>
+          <article class="road-col road-col--now"><h3><i class="dot"></i>Live now<small>in the demo</small></h3><ul><li>Greeting, memory and Mom’s notes</li><li>Alerts, not transcripts</li><li>Homework check, marked by code</li><li><span lang="ja">うんどう</span> exercise time</li><li>Home-alone practice</li><li>Today’s song and the memory book</li></ul></article>
           <article class="road-col"><h3><i class="dot"></i>Next<small>coming soon</small></h3><ul><li>A switch on the parent phone for every camera feature</li><li>English subtitles on the tablet</li><li>A child-sized coach avatar</li></ul></article>
           <article class="road-col"><h3><i class="dot"></i>Later<small>planned</small></h3><ul><li>A door sensor or smart lock instead of a camera</li><li>One tablet for a <span lang="ja">学童</span> (after-school club)</li><li>The tablet locked to Okaeri</li></ul></article>
         </div>

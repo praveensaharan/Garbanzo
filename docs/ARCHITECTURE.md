@@ -15,7 +15,7 @@ This document is the contract for the code. Rule IDs (A1, S3, …) are cited in 
 | Face | Perxona Connect Kit `<sv-presenter>` (legacy presenter), chick mascot on the transparent scene over `web/genkan.svg` | Expressive 3D avatar with 13 emotions and 60 motions |
 | Voice | ElevenLabs `eleven_v4` via HTTP → WAV → `presentWithAudio()` | Natural Japanese; code-chosen audio tags |
 | Ears | ElevenLabs Scribe (`scribe_v3`) on one recorded utterance per turn | Better Japanese than browser recognition; the key stays server-side |
-| Brain | Microsoft Foundry GPT (`gpt5mini`, strict JSON schema); Gemini or a rule-based mock as alternatives. It also reads homework photos (transcribes only) | Any model works because code makes the decisions |
+| Brain | Meta `muse-spark-1.1` (strict JSON schema); Microsoft Foundry, Gemini or a rule-based mock as alternatives behind the same interface. It also reads homework photos (transcribes only) | Any model works because code makes the decisions |
 | Door watcher | `web/door.js`: movement in a 64×48 grey copy of the camera frame, on the tablet | Speaks first without face recognition; nothing leaves the device |
 | Guard (key 2) | **Llama-Garvit-1.0**, our LoRA on Llama Guard 3 1B, served on Modal (L4, scales to zero) | Our own child-safety model checks every ordinary reply before the child hears it |
 
@@ -34,7 +34,7 @@ okaeri/
   song.py        today's song: picks the facts, checks the lyrics (key 1)    layer 0
   usage.py       usage ledger (counts only)                                 layer 0
   prompts.py     every prompt                                               layer 1
-  brain.py       Foundry / Gemini / mock behind one interface               layer 1
+  brain.py       Meta / Foundry / Gemini / mock behind one interface               layer 1
   voice.py       ElevenLabs TTS → WAV                                       layer 1
   ears.py        ElevenLabs Scribe STT                                      layer 1
   music.py       Eleven Music (composition plan → WAV), credits measured    layer 1
@@ -165,7 +165,7 @@ Imports only point down: 0 (core) ← 1 (adapters, content) ← 2 (companion) �
 - rate limits, caps and health;
 - voice-note delivery.
 
-**Adapter tests** use fake transports: the Foundry strict schema, and the Scribe model fallback with metering.
+**Adapter tests** use fake transports: the Foundry and Meta strict schemas, and the Scribe model fallback with metering.
 
 **Layer test:** `tests/test_layers.py`.
 

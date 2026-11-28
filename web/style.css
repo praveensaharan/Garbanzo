@@ -142,16 +142,17 @@ sv-presenter { display: block; width: 100%; height: 100%; }
 .drill-head b { font-size: 18px; }
 .drill-head button { min-height: 44px; min-width: 44px; padding: 0; justify-content: center; font-size: 22px; }
 .drill-screen { display: grid; place-items: center; height: 120px; flex: none; border-radius: 12px; background: #1f2a2e; border: 6px solid #cfc6b8; color: #8fb3bd; }
-.drill-screen svg { width: 84px; height: 84px; }
+.drill-screen { overflow: hidden; height: auto; aspect-ratio: 2 / 1; }
+.drill-screen svg.scene { width: 100%; height: 100%; display: block; }
 .drill-screen.ring { animation: ring .25s ease-in-out 4; }
 @keyframes ring { 50% { transform: translateX(3px) rotate(1deg); } }
 .drill-caller { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--press); font-size: 17px; }
 .drill-choices { display: grid; gap: 8px; }
-.drill-choices button { min-height: 56px; font-size: 18px; justify-content: flex-start; text-align: left; }
+.drill-choices button { min-height: 56px; height: auto; padding-block: 10px; font-size: 18px; line-height: 1.35; white-space: normal; justify-content: flex-start; text-align: left; }
 .drill-choices button.right { border-color: var(--ok); color: var(--ok); font-weight: 700; }
 .drill-choices button.wrong { opacity: .55; text-decoration: line-through; }
 .drill-note { color: var(--muted); }
-@media (max-width: 700px) { .drill { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 75%; } .drill-screen { height: 80px; } }
+@media (max-width: 700px) { .drill { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 75%; } }
 @media (prefers-reduced-motion: reduce) { .drill-screen.ring { animation: none; } }
 .card.practice b { color: var(--ok); }
 .card.door b { color: var(--muted); }
