@@ -81,12 +81,12 @@
         <span class="mark-ja" lang="ja">おかえり</span><span class="mark-en">Okaeri</span>
       </a>
       <nav class="top-nav" aria-label="Sections">
-        <a href="#garvit">Our model</a>
         <a href="#feelings">The chick</a>
         <a href="#afternoon">The afternoon</a>
         <a href="#rusuban" lang="ja">るすばん</a>
         <a href="#safety">Safety</a>
         <a href="#how">How it works</a>
+        <a href="#garvit">Our model</a>
       </nav>
       <div class="top-end">
         <span class="clock" aria-label="Time in the story"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span id="clock">15:40</span></span>
@@ -145,7 +145,7 @@
     </section>
 
     <!-- ───────────────────────── Built with + numbers ───────────────────────── -->
-    <section class="strip" data-time="15:40" data-theme="day" aria-label="Built with, and by the numbers">
+    <section class="strip" data-time="15:40" data-theme="day" aria-label="Built with, and why it matters">
       <div class="marquee" aria-label="Built with">
         <div class="marquee-track">
           <ul>
@@ -156,62 +156,20 @@
           </ul>
         </div>
       </div>
+      <div class="wrap stats-head">
+        <span class="eyebrow"><span class="ey-t">15:40</span>Why it matters</span>
+        <p>In Japan these children have a name: <b lang="ja">鍵っ子</b>, the key kids.</p>
+      </div>
       <div class="wrap stats">
-        <div class="stat"><b data-count="13">13</b><span>feelings, shown with the whole body. Code picks which one</span><small>okaeri/director.py</small></div>
-        <div class="stat"><b data-count="57">57</b><span>motions, chosen to match the words</span><small>Perxona Connect Kit</small></div>
-        <div class="stat"><b data-count="0">0</b><span>transcripts sent to a parent</span><small>Rule S3: alerts come from flags alone</small></div>
-        <div class="stat stat--ours"><b><span data-count="99">99</span>.6%</b><span>unsafe lines caught by our own model</span><small>Llama-Garvit-1.0, 727 held-out lines</small></div>
-        <div class="stat"><b data-count="196" id="stat-tests">196</b><span>automated tests, no network</span><small>pytest, 2026-11-28</small></div>
+        <div class="stat"><b><span data-count="55">55</span>.3%</b><span>of dual-income families: the child is home alone after school several times a week</span><small><a href="https://dime.jp/genre/2133074/" target="_blank" rel="noopener">Nature survey of 300 parents, June 2026</a></small></div>
+        <div class="stat"><b><span data-count="34">34</span>.8%</b><span>say it happens almost every day</span><small><a href="https://dime.jp/genre/2133074/" target="_blank" rel="noopener">Nature survey, June 2026</a></small></div>
+        <div class="stat"><b><span data-count="56">56</span>.0%</b><span>of parents get home at 5 p.m. or later</span><small><a href="https://dime.jp/genre/2133074/" target="_blank" rel="noopener">Nature survey, June 2026</a></small></div>
+        <div class="stat"><b data-count="1602037">1,602,037</b><span>children in after-school clubs, a record</span><small><a href="https://kumanichi.com/articles/2013371" target="_blank" rel="noopener">Children and Families Agency, May 2026</a></small></div>
+        <div class="stat"><b data-count="14713">14,713</b><span>children still on a waiting list for one</span><small><a href="https://kumanichi.com/articles/2013371" target="_blank" rel="noopener">Children and Families Agency, May 2026</a></small></div>
       </div>
     </section>
 
 
-    <!-- ───────────────────────── Our own model ───────────────────────── -->
-    <section class="sec garvit-sec" id="garvit" data-time="15:40" data-theme="day" aria-labelledby="garvit-title">
-      <div class="wrap">
-        <div class="garvit" data-reveal>
-          <div class="garvit-text">
-            <span class="eyebrow eyebrow--dusk"><span class="ey-n">★</span>Our own model</span>
-            <h2 id="garvit-title"><span class="mono garvit-name">Llama-Garvit-1.0</span> <span class="soft">A child-safety model we fine-tuned ourselves.</span></h2>
-            <p>Our LoRA on Meta’s Llama Guard 3 1B, trained for content aimed at children aged 4 to 12, with our own ten-category policy. In Okaeri it reads every ordinary reply before the child hears it, as a second key after the code rules. It can hold a reply back; it never alerts a parent.</p>
-            <ul class="garvit-facts">
-              <li><b>11.3M</b><span>trainable parameters (0.75% of 1.5B)</span></li>
-              <li><b>~6 min</b><span>to train on one L4 GPU on Modal</span></li>
-              <li><b>~0.25 s</b><span>per reply, warm, in Japanese and English at once</span></li>
-            </ul>
-            <div class="actions">
-              <a class="btn btn--sun" href="https://huggingface.co/pra40109/Llama-Garvit-1.0" target="_blank" rel="noopener">The model card on Hugging Face<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            </div>
-          </div>
-          <div class="garvit-score">
-            <img class="garvit-chick" src="/static/img/chick/chick-emotion-admiration.webp" alt="" loading="lazy">
-            <span class="garvit-shield" aria-hidden="true"><svg class="i"><use href="#i-shield"/></svg></span>
-            <p class="garvit-cap">On its 727 held-out test lines</p>
-            <div class="meter">
-              <div class="meter-head"><b>Unsafe lines caught</b><span><s>51.9%</s> → <em>99.6%</em></span></div>
-              <div class="bar" role="img" aria-label="51.9% before training, 99.6% after"><span class="bar-before" style="--v:51.9%"></span><span class="bar-after" style="--v:99.6%"></span></div>
-            </div>
-            <div class="meter">
-              <div class="meter-head"><b>Safe lines wrongly flagged</b><span><s>2.0%</s> → <em>0.6%</em></span></div>
-              <div class="bar bar--low" role="img" aria-label="2.0% before training, 0.6% after"><span class="bar-before" style="--v:20%"></span><span class="bar-after" style="--v:6%"></span></div>
-            </div>
-            <div class="meter">
-              <div class="meter-head"><b>Exactly the right category</b><span><s>0%</s> → <em>81.5%</em></span></div>
-              <div class="bar" role="img" aria-label="0% before training, 81.5% after"><span class="bar-before" style="--v:0%"></span><span class="bar-after" style="--v:81.5%"></span></div>
-            </div>
-            <p class="garvit-fine">“Before” is Llama Guard 3 1B with the same prompt and no adapter. The test lines come from the same public sources as the training data, and it has never seen unsafe Japanese, so Okaeri also gives it an English gloss and the code rules never switch off. Experimental. Built with Llama.</p>
-          </div>
-        </div>
-
-        <figure class="hf" data-reveal>
-          <div class="hf-frame">
-            <div class="hf-bar"><i></i><i></i><i></i><span>huggingface.co/pra40109/Llama-Garvit-1.0</span></div>
-            <a href="https://huggingface.co/pra40109/Llama-Garvit-1.0" target="_blank" rel="noopener"><img src="/static/img/huggingface-page.webp" width="2580" height="1120" loading="lazy" alt="The Llama-Garvit-1.0 model card on Hugging Face: a LoRA adapter for Llama Guard 3 1B, tagged child-safety, English and Japanese, with downloads last month and the base model tree"></a>
-          </div>
-          <figcaption><b>Published, with its limits up front.</b> Anyone can download it, read how it was trained and tested, and see what it can’t do yet.</figcaption>
-        </figure>
-      </div>
-    </section>
 
     <!-- ───────────────────────── 01 Meet the chick ───────────────────────── -->
     <section class="sec" id="feelings" data-time="15:40" data-theme="day" aria-labelledby="feel-title">
@@ -382,7 +340,7 @@
           <p class="lead">The intercom rings, a stranger phones, the door needs locking. The chick plays the scene and your child picks what to do. A wrong pick gets a reason and another try, and you see the first pick, so you know what to go over tonight.</p>
           <ul class="ticks">
             <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Every line is written in code, and code marks every pick: the model is never asked</span></li>
-            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Built on what parents fear most: 41.3% worry a stranger will learn their child is home alone</span></li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Built on what parents worry about: 22.8% fear a key on the child marks them as alone to strangers (<a href="https://dime.jp/genre/2133074/" target="_blank" rel="noopener">Nature survey, June 2026</a>)</span></li>
             <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>The rules follow the police’s and ALSOK’s advice for children home alone</span></li>
           </ul>
         </div>
@@ -595,6 +553,53 @@
           <article class="road-col"><h3><i class="dot"></i>Next<small>coming soon</small></h3><ul><li>A switch on the parent phone for every camera feature</li><li>English subtitles on the tablet</li><li>A child-sized coach avatar</li></ul></article>
           <article class="road-col"><h3><i class="dot"></i>Later<small>planned</small></h3><ul><li>A door sensor or smart lock instead of a camera</li><li>One tablet for a <span lang="ja">学童</span> (after-school club)</li><li>The tablet locked to Okaeri</li></ul></article>
         </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── Our own model ───────────────────────── -->
+    <section class="sec garvit-sec dusk" id="garvit" data-time="20:15" data-theme="dusk" aria-labelledby="garvit-title">
+      <div class="wrap">
+        <div class="garvit" data-reveal>
+          <div class="garvit-text">
+            <span class="eyebrow eyebrow--dusk"><span class="ey-n">★</span>Our own model</span>
+            <h2 id="garvit-title"><span class="mono garvit-name">Llama-Garvit-1.0</span> <span class="soft">A child-safety model we fine-tuned ourselves.</span></h2>
+            <p>Our LoRA on Meta’s Llama Guard 3 1B, trained for content aimed at children aged 4 to 12, with our own ten-category policy. In Okaeri it reads every ordinary reply before the child hears it, as a second key after the code rules. It can hold a reply back; it never alerts a parent.</p>
+            <ul class="garvit-facts">
+              <li><b>11.3M</b><span>trainable parameters (0.75% of 1.5B)</span></li>
+              <li><b>~6 min</b><span>to train on one L4 GPU on Modal</span></li>
+              <li><b>~0.25 s</b><span>per reply, warm, in Japanese and English at once</span></li>
+            </ul>
+            <div class="actions">
+              <a class="btn btn--sun" href="https://huggingface.co/pra40109/Llama-Garvit-1.0" target="_blank" rel="noopener">The model card on Hugging Face<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+          </div>
+          <div class="garvit-score">
+            <img class="garvit-chick" src="/static/img/chick/chick-emotion-admiration.webp" alt="" loading="lazy">
+            <span class="garvit-shield" aria-hidden="true"><svg class="i"><use href="#i-shield"/></svg></span>
+            <p class="garvit-cap">On its 727 held-out test lines</p>
+            <div class="meter">
+              <div class="meter-head"><b>Unsafe lines caught</b><span><s>51.9%</s> → <em>99.6%</em></span></div>
+              <div class="bar" role="img" aria-label="51.9% before training, 99.6% after"><span class="bar-before" style="--v:51.9%"></span><span class="bar-after" style="--v:99.6%"></span></div>
+            </div>
+            <div class="meter">
+              <div class="meter-head"><b>Safe lines wrongly flagged</b><span><s>2.0%</s> → <em>0.6%</em></span></div>
+              <div class="bar bar--low" role="img" aria-label="2.0% before training, 0.6% after"><span class="bar-before" style="--v:20%"></span><span class="bar-after" style="--v:6%"></span></div>
+            </div>
+            <div class="meter">
+              <div class="meter-head"><b>Exactly the right category</b><span><s>0%</s> → <em>81.5%</em></span></div>
+              <div class="bar" role="img" aria-label="0% before training, 81.5% after"><span class="bar-before" style="--v:0%"></span><span class="bar-after" style="--v:81.5%"></span></div>
+            </div>
+            <p class="garvit-fine">“Before” is Llama Guard 3 1B with the same prompt and no adapter. The test lines come from the same public sources as the training data, and it has never seen unsafe Japanese, so Okaeri also gives it an English gloss and the code rules never switch off. Experimental. Built with Llama.</p>
+          </div>
+        </div>
+
+        <figure class="hf" data-reveal>
+          <div class="hf-frame">
+            <div class="hf-bar"><i></i><i></i><i></i><span>huggingface.co/pra40109/Llama-Garvit-1.0</span></div>
+            <a href="https://huggingface.co/pra40109/Llama-Garvit-1.0" target="_blank" rel="noopener"><img src="/static/img/huggingface-page.webp" width="2580" height="1120" loading="lazy" alt="The Llama-Garvit-1.0 model card on Hugging Face: a LoRA adapter for Llama Guard 3 1B, tagged child-safety, English and Japanese, with downloads last month and the base model tree"></a>
+          </div>
+          <figcaption><b>Published, with its limits up front.</b> Anyone can download it, read how it was trained and tested, and see what it can’t do yet.</figcaption>
+        </figure>
       </div>
     </section>
 

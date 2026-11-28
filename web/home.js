@@ -219,7 +219,7 @@ function counters() {
       const t0 = performance.now(), dur = 1000;
       const step = (t) => {
         const p = Math.min(1, (t - t0) / dur);
-        el.textContent = String(Math.round(end * (1 - (1 - p) ** 3)));
+        el.textContent = Math.round(end * (1 - (1 - p) ** 3)).toLocaleString("en-US");
         if (p < 1) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);

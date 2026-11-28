@@ -31,6 +31,9 @@ h1, h2, h3, summary, .rail-label, .brand, .drill-head b { font-family: var(--dis
 /* the top bar: the app icon, おかえり, and the status as a soft chip */
 .bar { border-bottom: 1.5px solid var(--line); background: color-mix(in oklab, var(--bg) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 20; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 900; font-size: 22px; letter-spacing: .02em; }
+a.brand { color: inherit; text-decoration: none; border-radius: 14px; }
+a.brand:hover { opacity: .85; }
+a.brand:focus-visible { outline: 3px solid var(--sun-deep); outline-offset: 4px; }
 .brand::before { content: ""; width: 34px; height: 34px; flex: none; background: url("/static/favicon.svg") center / contain no-repeat; }
 .brand small { font: 700 11px/1 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: 700 13px/1.2 var(--display); }

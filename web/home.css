@@ -792,6 +792,23 @@ main > section, footer { overflow-x: clip; }
 .hf figcaption { color: var(--muted); font-size: .9375rem; max-width: 70ch; }
 .hf figcaption b { color: var(--ink); }
 
+/* ── the facts strip ────────────────────────────────────────────────────── */
+.stats-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding-top: 28px; }
+.stats-head p { color: var(--muted); font-size: 1rem; }
+.stats-head b { font-family: var(--f-display); color: var(--cocoa); }
+.stat small a { color: inherit; text-decoration-color: color-mix(in oklab, currentColor 40%, transparent); text-underline-offset: 2px; }
+.stat small a:hover { color: var(--carrot-text); }
+.stat > span { font-weight: 500; }
+.stat b span { font: inherit; color: inherit; }
+.ticks a { color: inherit; text-underline-offset: 2px; }
+
+/* ── our own model, at the end of the evening ───────────────────────────── */
+.garvit-sec.dusk { padding: clamp(80px, 10vw, 136px) 0; }
+.garvit-sec.dusk .garvit { background: var(--dusk-2); border: 1.5px solid var(--dusk-line); box-shadow: 0 14px 0 -4px #15182b, var(--shadow-dusk); }
+.garvit-sec.dusk .hf-frame { border-color: var(--dusk-line); box-shadow: 0 10px 0 -2px #15182b, var(--shadow-dusk); }
+.garvit-sec.dusk .hf figcaption { color: var(--dusk-muted); }
+.garvit-sec.dusk .hf figcaption b { color: var(--on-dusk); }
+
 /* ── reveal on scroll ───────────────────────────────────────────────────── */
 .js [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
 .js [data-reveal].in { opacity: 1; transform: none; }
