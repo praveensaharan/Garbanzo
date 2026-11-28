@@ -11,12 +11,12 @@ LAYER = {  # higher number = higher layer
     # 1 · adapters and content: one place per outside service (rule A1)
     "prompts": 1, "brain": 1, "voice": 1, "ears": 1, "perxona": 1, "guards": 1, "guard": 1, "seed": 1, "music": 1, "weather": 1,
     # 2 · the companion: orchestrates a turn, talks to the model only through `brain`
-    "companion": 2,
+    "companion": 2, "rail": 2,
     # 3 · the web app wires everything together
     "app": 3, "__init__": 3,
 }
 NETWORK = {"httpx", "fastapi", "starlette", "google", "requests", "urllib"}
-NO_NETWORK = {name for name, layer in LAYER.items() if layer == 0} | {"companion"}
+NO_NETWORK = {name for name, layer in LAYER.items() if layer == 0} | {"companion", "rail"}
 
 
 def imports(path: Path) -> tuple[set[str], set[str]]:

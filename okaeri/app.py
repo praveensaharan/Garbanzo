@@ -30,6 +30,7 @@ from . import auth
 from . import config as cfg
 from . import moves
 from . import practice as drill
+from . import rail
 from . import song
 from .brain import FoundryBrain, GeminiBrain, MetaBrain, MockBrain
 from .companion import Companion
@@ -183,21 +184,33 @@ def build(settings: cfg.Settings | None = None, music: Music | None = None) -> F
 
     async def prewarm_lines():
         """Voice every line code itself says (the door greeting, the practice) once at startup, so those play at once
-        instead of waiting 1.5 to 3.5 s for ElevenLabs. A few thousand characters per server start."""
+        instead of waiting 1.5 to 3.5 s for ElevenLabs; with the mock brain, the "Try it" script's replies too.
+        A few thousand characters per server start."""
         if not voice.ready:
             return
+        lines = [line for child in memory.children() for line in companion.scripted_lines(child.id)]
+        if brain.name == "mock":
+            # The mock's replies on the tablet's "Try it" script are fixed, so they are voiced ahead too: the script is
+            # played once on a scratch copy of the demo family (rail.py) and each reply's (text, tag) is voiced.
+            sheet = WEB / "img" / "sample-worksheet.jpg"
+            try:
+                lines += await run_in_threadpool(lambda: rail.rehearse(
+                    brain, clock=companion.clock, worksheet=sheet.read_bytes() if sheet.exists() else None,
+                    daily_turns=settings.daily_turns, parent_lang=settings.parent_lang, weather=companion.weather,
+                ))
+            except Exception as exc:   # a rehearsal that fails only means those replies are voiced when first said
+                log.warning("prewarm: rehearsing the demo script: %s", exc)
         done = 0
-        for child in memory.children():
-            for text, tag in companion.scripted_lines(child.id):
-                if voice.cached(text, tag):
-                    continue
-                try:
-                    await voice.speak(text, tag)
-                    done += 1
-                except Exception as exc:
-                    log.warning("prewarm: %s", exc)
-                    return
-        log.info("prewarmed %d scripted lines", done)
+        for text, tag in lines:
+            if voice.cached(text, tag):
+                continue
+            try:
+                await voice.speak(text, tag)
+                done += 1
+            except Exception as exc:
+                log.warning("prewarm: %s", exc)
+                return
+        log.info("prewarmed %d lines%s", done, " (with the demo script's replies)" if brain.name == "mock" else "")
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
